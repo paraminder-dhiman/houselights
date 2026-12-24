@@ -1,4 +1,4 @@
-/* Houselights 1.1.0 · the slideshow on home. Optional, and it needs houselights.css before it
+/* Houselights 1.1.1 · the slideshow on home. Optional, and it needs houselights.css before it
    github.com/paraminder-dhiman/houselights · MIT licence
    For the Media Bar Enhanced plugin (CodeDevMLH/jellyfin-plugin-media-bar-enhanced, read at 3.13.1.0), which builds on MakD's Jellyfin Media Bar and IAmParadox27's plugin.
    The plugin adds the slideshow, this file only dresses it. Class names come from its public source, no code was copied.
@@ -10,7 +10,7 @@
   --m-peek: 10vh;             /* how far your first row climbs over its lower edge */
   --m-side: var(--hl-side);   /* the text starts right above your row titles */
 }
-@media (min-width: 768px) { body:has(#slides-container:not(.media-bar-hidden)) .homeSectionsContainer { top: calc(var(--m-height) - var(--m-peek) - 74px); } }
+@media (min-width: 768px), (orientation: landscape) { body:has(#slides-container:not(.media-bar-hidden)) .homeSectionsContainer { top: calc(var(--m-height) - var(--m-peek) - 74px); } }
 
 /* ---------- Colours, font and buttons: every layout ---------- */
 #slides-container :is(.misc-info, .runTime, .date, .genre, .plot, .play-button, .trailer-button, .slide-counter, .logo-title-fallback) { font-family: var(--hl-font); }
@@ -26,7 +26,7 @@
 #slides-container .trailer-button { padding: 0 1.3rem 0 1rem; font-weight: var(--hl-weight-2); }
 #slides-container :is(.detail-button, .favorite-button, .trailer-button):hover { background: var(--hl-fill-2); opacity: 1; }
 #slides-container .favorite-button.favorited { color: var(--hl-accent); }
-#slides-container button:focus-visible:not(:hover) { outline: 2px solid var(--hl-accent); outline-offset: 2px; }
+#slides-container :is(button, .arrow):focus-visible { outline: 2px solid var(--hl-accent); outline-offset: 2px; }
 #slides-container :is(button, .arrow) { transition: background-color .12s linear, color .12s linear, scale .3s cubic-bezier(.3, 1.5, .5, 1); }  /* the same small shrink on a click as everywhere else */
 #slides-container :is(button, .arrow):active { scale: .93; transition-duration: .08s; }
 #slides-container .slide-counter { font-size: 1rem; font-weight: var(--hl-weight-2); letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--hl-ink); }
@@ -64,28 +64,51 @@ body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.s
 body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .logo-title-fallback { padding: 0; margin: 0; font-size: clamp(2.6rem, 4.4vw, 4.4rem) !important; line-height: 1.08; letter-spacing: -.025em; text-align: start; }
 body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .plot { font-size: 1.08rem; line-height: 1.55; line-clamp: 3; -webkit-line-clamp: 3; text-wrap: pretty; }
 
-/* ---------- Counter or dots, with an arrow on each side, in one small box bottom right ---------- */
-#slides-container { --m-pill: 11rem; }
+/* ---------- Counter or dots, with an arrow on each side, in one small box bottom right ----------
+   The plugin adds the box after the arrows and gives both the same layer, so the arrows need a higher one. Without it the box lies over them and takes every click. */
+#slides-container { --m-pill: 11rem; --m-foot: calc(var(--m-peek) + var(--hl-gap)); }
 #slides-container:not(.has-counter) { --m-pill: 24rem; }
-body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .dots-container { inset: auto var(--m-side) calc(var(--m-peek) + var(--hl-gap)) auto; transform: none; box-sizing: border-box; width: var(--m-pill); height: 3rem; padding: 0 2.8rem !important; scale: none;
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .dots-container { inset: auto var(--m-side) var(--m-foot) auto; transform: none; box-sizing: border-box; width: var(--m-pill); max-width: none; height: 3rem; padding: 0 2.8rem !important; scale: none;
   background: rgb(28 40 49 / .74); border: 1px solid var(--hl-line); border-radius: var(--hl-radius-s); box-shadow: var(--hl-shade); }
 body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide-counter { margin: -.3rem 0 0; padding: 0; min-width: 0; background: none; border: 0; box-shadow: none; text-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .progress-bar-dots { left: 3.3rem; right: 3.3rem; bottom: .5rem; width: auto; height: 3px; }
-body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow { display: flex !important; align-items: center; justify-content: center; opacity: 1 !important; visibility: visible !important; top: auto; bottom: calc(var(--m-peek) + var(--hl-gap) + .35rem); transform: none; width: 2.3rem; height: 2.3rem; border-radius: var(--hl-radius-xs); color: var(--hl-ink); background: none; }
-body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow:hover { transform: none; color: var(--hl-accent); background: var(--hl-tint); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow { z-index: 6; display: flex !important; align-items: center; justify-content: center; opacity: 1 !important; visibility: visible !important; top: auto; bottom: calc(var(--m-foot) + .35rem); width: 2.3rem; height: 2.3rem; border-radius: var(--hl-radius-xs); }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow > i { width: auto; height: auto; line-height: 1; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow, body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow:hover { transform: none; color: var(--hl-ink); background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (hover: hover) { body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow:hover { color: var(--hl-accent); background: var(--hl-tint); } }  /* only for a mouse: on a phone it would stay lit after a tap */
 body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .left-arrow { left: auto; right: calc(var(--m-side) + var(--m-pill) - 2.65rem); }
 body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .right-arrow { right: calc(var(--m-side) + .35rem); }
 
-/* ---------- Phone: the plugin starts the rows at about 73 percent of the screen, so the text ends just above that ---------- */
-@media (max-width: 767px) {
+/* ---------- Phone, upright: the plugin starts the rows at about 73 percent of the screen, so the text ends just above that ----------
+   The box sits in the free space between the buttons and your first row. It has to end above the rows, because they lie over the slideshow. */
+@media (max-width: 767px) and (orientation: portrait) {
   :root { --m-height: 82vh; --m-peek: 11vh; }
+  #slides-container { --m-pill: 12.5rem; --m-foot: calc(var(--m-peek) - 4.3rem); }
+  #slides-container:not(.has-counter) { --m-pill: min(19rem, 100vw - 2 * var(--m-side)); }
   body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide { grid-template-columns: 100%; padding-inline: var(--m-side); padding-bottom: calc(var(--m-peek) + 1.5rem); }
   body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .logo-container { margin-bottom: .8rem; }
   body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .button-container { margin-top: 1rem; flex-wrap: nowrap; }
   body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .logo { max-width: 80%; max-height: 17vh; }
-  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .plot { line-clamp: 3; -webkit-line-clamp: 3; }
   body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .play-button { flex: 1; }
-  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow { display: none !important; }
-  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .dots-container { inset: auto 0 calc(var(--m-peek) - .3rem) 0; margin: auto; width: max-content; height: 1.6rem; padding: 0 !important; background: none; border: 0; box-shadow: none; }
-  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .progress-bar-dots { left: 0; right: 0; bottom: 0; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .dots-container { inset-inline: calc(50% - var(--m-pill) / 2) auto; height: 46px; padding: 0 44px !important; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .dot { margin-inline: 2.5px; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow { bottom: calc(var(--m-foot) + 1px); width: 44px; height: 44px; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .left-arrow { left: calc(50% - var(--m-pill) / 2 + 1px); right: auto; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .right-arrow { right: calc(50% - var(--m-pill) / 2 + 1px); }
 }
+
+/* ---------- Phone on its side: very little height, so a small logo and a shorter story ---------- */
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --m-height: 100vh; --m-peek: 14vh; }
+  #slides-container { --m-foot: calc(var(--m-peek) + 1.9rem); }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide { padding-bottom: var(--m-foot); }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .logo-container { margin-bottom: .5rem; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .plot-container { margin-top: .5rem; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .button-container { margin-top: .8rem; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .logo { max-width: 50%; max-height: 17vh; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .plot { line-clamp: 2; -webkit-line-clamp: 2; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow { bottom: calc(var(--m-foot) - .05rem); width: 3rem; height: 3rem; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .left-arrow { right: calc(var(--m-side) + var(--m-pill) - 3rem); }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .right-arrow { right: var(--m-side); }
+}
+@media (max-height: 345px) and (orientation: landscape) { body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .genre { display: none; } }

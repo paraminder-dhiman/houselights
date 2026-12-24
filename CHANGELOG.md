@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1 · 2026-12-24
+- The slideshow's arrows work again: the counter box lay over them and took every click
+- Phones get the same counter box as computers, with arrows big enough to tap, in the free space below the buttons
+- The slideshow fits a phone on its side: a smaller logo and a shorter story, so nothing slides under the top bar
+- The arrows show a border when you reach them with the keyboard
+
 ## 1.1.0 · 2026-12-24
 - Video player without boxes: the controls lie on a small dark fade from edge to edge, with the time line below the buttons
 - Play in the player is only its icon, in the theme's colours, and the playhead is a small piece of the line

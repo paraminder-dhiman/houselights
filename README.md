@@ -20,15 +20,15 @@ The films in these pictures are invented. The pictures come from a mockup that u
 - **The admin dashboard** keeps Jellyfin's own look, because Jellyfin doesn't load custom CSS there.
 - **The login page** takes the theme only when it is installed for the whole server.
 
-**What was tested:** one server with Jellyfin 12, in one Chromium browser on a Windows PC. Real phones, Firefox and Safari have not been tried yet. You need a browser from 2024 or later. If something looks off, open an issue with a screenshot, your Jellyfin version and your browser.
+**What was tested:** one server with Jellyfin 12, with the theme installed for the whole server, in a Chromium browser on a Windows PC and on Android phones. Firefox, Safari and iPhones have not been tried yet. You need a browser from 2024 or later. If something looks off, open an issue with a screenshot, your Jellyfin version and your browser.
 
 ## Install
 
 Both ways use the same two lines. Leave the second one out if you don't use the slideshow plugin described below.
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.1.0/houselights.css");
-@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.1.0/houselights-media-bar.css");
+@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.1.1/houselights.css");
+@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.1.1/houselights-media-bar.css");
 ```
 
 The lines have to stay at the very top of the box, above any other CSS.
@@ -100,7 +100,7 @@ ASS, PGS and VobSub subtitles keep their own place.
 
 ## Update
 
-Each version has its own number in the import lines. To move to a newer one, change `v1.1.0` in both lines. Nothing changes by itself.
+Each version has its own number in the import lines. To move to a newer one, change `v1.1.1` in both lines. Nothing changes by itself.
 
 ## Remove it
 
@@ -117,6 +117,8 @@ If a page ever breaks so badly that you can't reach your settings, open `#/mypre
 - [Manrope](https://github.com/googlefonts/manrope) · the font, by The Manrope Project Authors
 - [Media Bar Enhanced](https://github.com/CodeDevMLH/jellyfin-plugin-media-bar-enhanced) by CodeDevMLH, which builds on [Media Bar](https://github.com/MakD/Jellyfin-Media-Bar) by MakD and the [plugin](https://github.com/IAmParadox27/jellyfin-plugin-media-bar) by IAmParadox27 · the slideshow. The theme uses their class names and none of their code
 - [Jellyfin Enhanced](https://github.com/n00bcodr/Jellyfin-Enhanced) by n00bcodr · the theme also fits its streaming panel and its icon for active streams
+
+The CSS was written with Claude, Anthropic's AI model. Inder directed the design and tested it on his own server.
 
 Houselights is not an official Jellyfin project.
 
