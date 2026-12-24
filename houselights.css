@@ -1,0 +1,488 @@
+/* Houselights 1.0.0 · a theme for Jellyfin
+   github.com/paraminder-dhiman/houselights · MIT licence, the font inside has its own (OFL)
+   For Jellyfin 12, Modern layout, desktop and phone. TV is not covered.
+   Selectors were checked against jellyfin-web 12.4. Names that start with Mui are MUI's own standard class names.
+
+   How the glass stays smooth
+   · Real blur sits on a few single panels: top bar, the three small film panels, login card, music bar, open menus. Never inside each other.
+   · Rows, the library grid and lists look like glass but have no blur. They lie on a soft, still background, where blur would change nothing.
+   · Shadows on tiles are box shadows, painted once with the tile. Only the small icons need a filter, and only on the one tile you point at.
+   · Pictures behind glass never move. Only opacity and transform are animated.
+   · The shine on a card exists only while you point at it, and runs once.
+   · Turn all blur off: set --hl-blur to none and --hl-glass to var(--hl-glass-solid). */
+
+/* ---------- 1 · Settings: change these, leave the rest alone ---------- */
+:root {
+  --hl-accent: #c9b3ff;        /* marks what is yours: progress, favourites, picked */
+  --hl-watched: #6fe3a1;       /* the watched tick */
+  --hl-grad: linear-gradient(135deg, #b5e0ff, #c9b3ff);   /* the one main button on a page */
+  --hl-on-accent: #132028;     /* text on top of both */
+  --hl-bg: #212f3a;            /* page */
+  --hl-surface: #273743;       /* solid panels, empty posters */
+  --hl-ink: #eff4f6;
+  --hl-ink-2: #c9d5dd;         /* second line text */
+  --hl-radius: 18px;           /* panels */
+  --hl-radius-s: 10px;         /* posters and small things inside panels */
+  --hl-radius-xs: 7px;         /* the nearly square shape behind tabs, bar icons and row arrows */
+  --hl-gap: 14px;              /* space around every floating panel */
+
+  /* the font: one name here changes it everywhere */
+  --hl-font: "Manrope", "Noto Sans", sans-serif;
+  --hl-credits: var(--hl-font);  /* years, runtimes, roles */
+  --hl-credits-size: .92;       /* those lines a little smaller, because Manrope is wide */
+  --hl-weight: 500;             /* reading text */
+  --hl-weight-2: 600;           /* labels and buttons */
+  --hl-weight-3: 700;           /* titles and the main button */
+
+  /* the glass */
+  --hl-glass: rgb(39 55 67 / .46);
+  --hl-glass-solid: rgb(36 51 62 / .94);
+  --hl-blur: blur(18px) saturate(1.5) brightness(.74);   /* the brightness keeps text readable over a bright picture */
+  --hl-line: rgb(255 255 255 / .1);
+  --hl-line-2: rgb(255 255 255 / .17);
+  --hl-shade: 0 10px 40px rgb(8 14 20 / .35), inset 0 1px 0 rgb(255 255 255 / .1);
+  --hl-pane: linear-gradient(180deg, rgb(255 255 255 / .085), rgb(255 255 255 / .035));  /* glass look without blur */
+  --hl-fill: rgb(255 255 255 / .08);
+  --hl-fill-2: rgb(255 255 255 / .15);
+  --hl-well: rgb(10 16 22 / .28);                         /* fields */
+  --hl-tint: color-mix(in srgb, var(--hl-accent) 15%, transparent);   /* behind the tab you are on */
+  --hl-lift: 0 1px 2px rgb(6 10 14 / .85), 0 1px 6px rgb(6 10 14 / .5);  /* the one shadow for everything that lies on a poster */
+  --hl-tile: 0 0 0 1px rgb(255 255 255 / .12), 0 5px 13px rgb(6 10 14 / .75);   /* a thin light edge and one soft shadow, so tiles lie on top of the page. Set it to none to turn it off */
+  --hl-side: calc(var(--hl-gap) + 1.25rem);               /* where text starts at the left edge, on every page */
+  /* small icons on tiles and row arrows, drawn here. Jellyfin 12.4 uses an icon font on some rows and svg icons on others, which sit at different heights: this way they are the same everywhere */
+  --hl-i-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.6 5.6v12.8L18.2 12z' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --hl-i-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.8 12.4l4.7 4.7 9.7-10.2' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --hl-i-heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.4C5.6 15.2 2.6 12 2.6 8.5c0-2.8 2.1-4.8 4.7-4.8 1.9 0 3.6 1 4.7 2.7 1.1-1.7 2.8-2.7 4.7-2.7 2.6 0 4.7 2 4.7 4.8 0 3.5-3 6.7-9.4 11.9z'/%3E%3C/svg%3E");
+  --hl-i-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.4' r='2.1'/%3E%3Ccircle cx='12' cy='12' r='2.1'/%3E%3Ccircle cx='12' cy='18.6' r='2.1'/%3E%3C/svg%3E");
+  --hl-i-prev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.6 6.4L9 12l5.6 5.6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --hl-i-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.4 6.4L15 12l-5.6 5.6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* soft light behind everything, so the glass has something to show */
+  --hl-glow: radial-gradient(62% 74% at 92% 4%, rgb(118 98 176 / .5), rgb(118 98 176 / 0) 72%),
+            radial-gradient(58% 80% at 2% 42%, rgb(58 134 166 / .46), rgb(58 134 166 / 0) 72%),
+            radial-gradient(70% 60% at 72% 108%, rgb(70 104 158 / .5), rgb(70 104 158 / 0) 74%);
+}
+
+/* ---------- 2 · Hand the colours to Jellyfin's own variables ---------- */
+:root, :root[data-theme] {    /* Jellyfin sets its colours on [data-theme] */
+  --jf-palette-background-default: var(--hl-bg);
+  --jf-palette-background-paper: var(--hl-surface);
+  --jf-palette-primary-main: var(--hl-accent);
+  --jf-palette-primary-light: color-mix(in srgb, var(--hl-accent) 80%, white);
+  --jf-palette-primary-dark: color-mix(in srgb, var(--hl-accent) 84%, black);
+  --jf-palette-primary-contrastText: var(--hl-on-accent);
+  --jf-palette-secondary-main: var(--hl-accent);
+  --jf-palette-secondary-contrastText: var(--hl-on-accent);
+  --jf-palette-text-primary: var(--hl-ink);
+  --jf-palette-text-secondary: var(--hl-ink-2);
+  --jf-palette-divider: var(--hl-line);
+  --jf-palette-action-hover: var(--hl-fill);
+  --jf-palette-action-focus: var(--hl-fill-2);
+  --jf-palette-AppBar-defaultBg: transparent;
+  --jf-palette-AppBar-transparentBg: transparent;
+  --jf-palette-FilledInput-bg: var(--hl-well);
+  --jf-palette-FilledInput-borderColor: var(--hl-line);
+  --jf-palette-Button-inheritContainedBg: var(--hl-fill);
+  --jf-palette-Button-inheritContainedHoverBg: var(--hl-fill-2);
+  --jf-palette-SnackbarContent-bg: var(--hl-glass-solid);
+  --jf-palette-SnackbarContent-color: var(--hl-ink);
+  --jf-card-borderRadius: var(--hl-radius-s);
+  /* names some plugins read for their own icons */
+  --primary-accent-color: var(--hl-accent);
+  --theme-primary-color: var(--hl-accent);
+  --je-as-accent: var(--hl-accent) !important;   /* Jellyfin Enhanced writes its blue on the page itself, so this one has to be important */
+}
+
+/* ---------- 3 · Type and background ---------- */
+html, body, button, input, select, textarea,
+.MuiTypography-root, .MuiButtonBase-root, .MuiListSubheader-root, .MuiInputBase-root, .MuiInputBase-input, .MuiFormLabel-root, .MuiFormHelperText-root, .MuiAvatar-root, .MuiBadge-badge,
+.MuiTooltip-tooltip, .MuiAlert-root, .MuiSnackbarContent-root, .MuiDialogTitle-root, .MuiTableCell-root, .MuiPaginationItem-root { font-family: var(--hl-font); }  /* MUI sets its own font on each of these */
+.MuiListSubheader-root { font-weight: var(--hl-weight-2); color: var(--hl-ink-2); background: none; }
+body, input, select, textarea { font-weight: var(--hl-weight); }
+html { color: var(--hl-ink); scrollbar-color: rgb(255 255 255 / .22) transparent; }
+h1, h2, h3, .sectionTitle, .MuiTypography-h2 { font-weight: var(--hl-weight-3); letter-spacing: -.01em; text-wrap: balance; }
+.cardText-secondary, .itemMiscInfo, .secondaryText, .listItem .secondary, .fieldDescription, .osdSecondaryMediaInfo, .osdTimeText,
+.detailsGroupItem .label, .MuiChip-root, .nowPlayingBarSecondaryText, .nowPlayingBarCurrentTime, .osdPositionText, .osdDurationText { font-family: var(--hl-credits); font-variant-numeric: tabular-nums; }
+.backgroundContainer { background-image: var(--hl-glow); background-size: 100% 100%; }
+.backgroundContainer.withBackdrop { opacity: .82; }  /* Settings > Display > Backdrops puts a film picture behind this layer */
+body:has(#loginPage:not(.hide)) .backgroundContainer.withBackdrop { opacity: .3; }
+
+/* ---------- 4 · Real glass: the few single panels ---------- */
+.MuiAppBar-root.MuiAppBar-positionFixed, .MuiMenu-paper, .MuiPopover-paper, .MuiDrawer-paper, .MuiDialog-paper, .actionSheet, .formDialog, .toast,
+.itemDetailPage .streaming-lookup-container, .itemDetailPage .itemDetailsGroup, .itemDetailPage .trackSelections, #loginPage > div, .nowPlayingBar {
+  color: var(--hl-ink); background-color: var(--hl-glass); background-image: none;
+  -webkit-backdrop-filter: var(--hl-blur); backdrop-filter: var(--hl-blur);
+  border: 1px solid var(--hl-line); border-radius: var(--hl-radius); box-shadow: var(--hl-shade);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { :root { --hl-glass: var(--hl-glass-solid); } }
+
+.MuiMenu-paper, .MuiPopover-paper, .actionSheet { border-radius: calc(var(--hl-radius) * .85) !important; }
+.MuiDrawer-paper { top: var(--hl-gap); bottom: var(--hl-gap); left: var(--hl-gap); height: auto; border-radius: var(--hl-radius) !important; }
+.MuiMenuItem-root, .actionSheetMenuItem, .MuiListItemButton-root { margin-inline: 6px; border-radius: var(--hl-radius-s); min-height: 2.75rem; }
+.MuiMenuItem-root:hover, .MuiListItemButton-root:hover { background-color: var(--hl-fill); }
+.MuiMenuItem-root.Mui-selected, .MuiMenuItem-root.Mui-selected:hover, .MuiListItemButton-root.Mui-selected { color: var(--hl-ink); background-color: var(--hl-fill-2); }
+
+/* ---------- 4b · Top bar: docked, edge to edge ---------- */
+.MuiAppBar-root {
+  --nav-x: clamp(8px, calc(8px + (100vw - 1300px) * .03), 14px);   /* room inside a tab. Grows with the window, so a full bar still fits on a laptop */
+  --nav-gap: clamp(0px, calc((100vw - 1300px) * .02), 6px);        /* extra room between tabs and between icons */
+  --nav-icon: clamp(36px, 9.2vw, 42px);                            /* every icon on the right, the profile picture included */
+}
+.MuiAppBar-root.MuiAppBar-positionFixed { top: 0; left: 0; right: 0; width: 100%; border-width: 0 0 1px; border-radius: 0; box-shadow: 0 8px 28px rgb(8 14 20 / .26); transition: none; }
+/* the video page leaves this bar empty: hide it, or its edge shows over the film */
+.MuiAppBar-root:empty { display: none; }
+/* starts on the same line as the row titles. If a bar is too full for the window, the icons go to a second line instead of overlapping */
+.MuiAppBar-root > .MuiToolbar-root { flex-wrap: wrap; padding-inline: calc(var(--hl-gap) + 1.25rem - var(--nav-x)) calc(var(--hl-gap) + 1.25rem - 4px); }
+.MuiAppBar-root > .MuiToolbar-root:first-child { min-height: 60px; }
+.MuiAppBar-root > .MuiToolbar-root + .MuiToolbar-root { padding-bottom: .5rem; }
+.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root { align-items: center; column-gap: var(--nav-gap); }
+.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root > .MuiButton-root { flex-shrink: 0; min-height: 40px; padding: 0 var(--nav-x); white-space: nowrap; }
+.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiBox-root { align-items: center; gap: var(--nav-gap); }
+.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiBox-root + .MuiBox-root { margin-left: calc(var(--nav-gap) + 6px); }  /* the profile picture */
+.MuiAppBar-root .MuiIconButton-root, .MuiAppBar-root .headerButton, .MuiAppBar-root .paper-icon-button-light { flex: none; width: var(--nav-icon); height: var(--nav-icon); margin: 0; padding: 0; }
+.MuiAppBar-root .MuiAvatar-root { width: calc(var(--nav-icon) - 8px); height: calc(var(--nav-icon) - 8px); }
+/* tabs: no pill. The one you are on, or point at, takes the accent colour over a faint, nearly square block */
+.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root > .MuiButton-root { border-radius: var(--hl-radius-xs); }
+.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root > .MuiButton-root:not(.MuiButton-sizeLarge):hover,
+.MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root > .MuiButton-root.MuiButton-colorPrimary { color: var(--hl-accent); background-color: var(--hl-tint); }
+.MuiAppBar-root > .MuiToolbar-root:first-child .MuiButton-startIcon { margin-inline: 0 7px; }
+.MuiAppBar-root .MuiIconButton-root:not(:has(.MuiAvatar-root)), .MuiAppBar-root .headerButton, .MuiAppBar-root .paper-icon-button-light { border-radius: var(--hl-radius-xs); }
+/* Jellyfin Enhanced: the "who is watching" icon with the number, and the list it opens */
+.MuiAppBar-root #je-active-streams { width: var(--nav-icon); height: var(--nav-icon); border-radius: var(--hl-radius-xs); }
+.MuiAppBar-root :has(> #je-active-streams) { column-gap: var(--nav-gap); }
+#je-active-streams-panel { background: var(--hl-glass-solid); border-color: var(--hl-line); border-radius: var(--hl-radius); box-shadow: var(--hl-shade); }
+/* smaller windows: slightly smaller icons on the right. The tabs lose theirs only when the bar would be too full */
+@media (max-width: 1259.95px) { .MuiAppBar-root > .MuiToolbar-root:first-child > .MuiStack-root > .MuiButton-root:not(.MuiButton-sizeLarge) .MuiButton-startIcon { display: none; } }
+@media (min-width: 600.05px) and (max-width: 1439.95px) { .MuiAppBar-root { --nav-icon: 38px; } }
+@media (min-width: 600.05px) and (max-width: 999.95px) { .MuiAppBar-root { --nav-icon: 36px; } }
+@media (max-width: 600px) {
+  .MuiAppBar-root > .MuiToolbar-root { padding-inline: 10px; }
+  .MuiAppBar-root > .MuiToolbar-root:first-child { min-height: 52px; }
+  .MuiAppBar-root > .MuiToolbar-root:first-child > .MuiBox-root + .MuiBox-root { margin-left: 0; }
+}
+
+.page:not(#itemDetailPage, #videoOsdPage, #loginPage) { padding-top: var(--hl-gap) !important; }
+
+/* ---------- 5 · Rows. Home: no boxes, tiles straight on the page. Film page, search, library and lists: glass look without blur ---------- */
+.detailPageSecondaryContainer .verticalSection:has(> .sectionTitleContainer, > .sectionTitle),
+.searchResults .verticalSection:has(> .sectionTitleContainer, > .sectionTitle),
+.libraryPage > .itemsContainer.vertical-wrap, .paperList, .visualCardBox {
+  background: var(--hl-pane); border: 1px solid var(--hl-line); border-radius: var(--hl-radius);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .07); margin: 0 var(--hl-gap) var(--hl-gap); overflow: hidden;
+}
+.homeSectionsContainer .verticalSection { margin: 0 0 1.1rem; padding: 0; }
+.homeSectionsContainer .padded-left { padding-left: var(--hl-side); }
+.homeSectionsContainer .padded-right { padding-right: var(--hl-side); }
+.homeSectionsContainer .emby-scroller { padding-inline: var(--hl-side); }  /* the first card starts right under its row title, the last one runs to the window edge */
+.homeSectionsContainer .sectionTitle { text-shadow: 0 1px 8px rgb(8 14 20 / .45); }
+.searchResults .verticalSection { padding-top: 1rem; }
+.searchResults .padded-left { padding-left: 1.25rem; }
+.searchResults .emby-scroller { padding-inline: 1.25rem; }
+.searchResults .padded-right { padding-right: 1.25rem; }
+/* title and arrows share one line, with a clear gap down to the tiles */
+.verticalSection { --row-line: 2.7rem; --row-top: 0rem; --row-side: var(--hl-side); }
+.searchResults .verticalSection, .itemDetailPage .verticalSection { --row-top: 1rem; --row-side: 1.25rem; }
+.verticalSection > .sectionTitleContainer { box-sizing: border-box; min-height: var(--row-line); margin: 0 0 .7rem; padding-top: 0; padding-bottom: 0; align-items: center; }
+.verticalSection > .sectionTitleContainer .sectionTitle, .verticalSection > .sectionTitleContainer .sectionTitleTextButton { margin: 0; }
+.verticalSection > .sectionTitleContainer .sectionTitleTextButton > .material-icons { margin: 0; }
+.verticalSection > .sectionTitle { min-height: var(--row-line); margin: 0 0 .7rem; line-height: var(--row-line); }
+.verticalSection > .emby-scrollbuttons { box-sizing: border-box; top: var(--row-top); height: var(--row-line); min-width: 0; min-height: 0; padding: 0; gap: .3rem; color: var(--hl-ink); }
+[dir="ltr"] .verticalSection > .emby-scrollbuttons { right: var(--row-side); }
+[dir="rtl"] .verticalSection > .emby-scrollbuttons { left: var(--row-side); }
+.emby-scrollbuttons .emby-scrollbuttons-button { flex: none; display: flex; align-items: center; justify-content: center; width: 2.7rem; height: 2.7rem; margin: 0; padding: 0; border-radius: calc(var(--hl-radius-xs) + 2px); }
+.emby-scrollbuttons-button > .material-icons { min-width: 0; min-height: 0; width: 1.8rem; height: 1.8rem; background: currentColor; -webkit-mask: var(--hl-i-next) center / 100% 100% no-repeat; mask: var(--hl-i-next) center / 100% 100% no-repeat; }
+.emby-scrollbuttons-button > .chevron_left { -webkit-mask-image: var(--hl-i-prev); mask-image: var(--hl-i-prev); }
+.emby-scrollbuttons-button > .material-icons::before { content: none; }
+.emby-scrollbuttons .emby-scrollbuttons-button:hover:not(:disabled) { color: var(--hl-accent); background-color: var(--hl-tint); }
+.sectionTitle { font-size: 1.3rem; }
+.sectionTitleTextButton > .material-icons { color: var(--hl-ink-2); }
+.sectionTitleTextButton:hover, .sectionTitleTextButton:hover > .material-icons { color: var(--hl-ink); }
+
+/* ---------- 6 · Buttons: pills, and one main button ---------- */
+.emby-button, .MuiButton-root, .MuiToggleButton-root { border-radius: 999px; font-weight: var(--hl-weight-2); transition: background-color .12s linear, color .12s linear; }
+a[data-role="button"], .raised, .fab { background: var(--hl-fill); color: var(--hl-ink); box-shadow: inset 0 0 0 1px var(--hl-line-2); }
+.raised:focus:not(.button-submit, .button-delete), .fab:focus { background: var(--hl-fill); }  /* plain Jellyfin leaves a clicked button in the accent colour */
+.raised:hover:not(.button-submit, .button-delete) { background: var(--hl-fill-2); }
+.raised.button-submit, .raised.button-submit:hover, .raised.button-submit:focus, .MuiButton-containedPrimary, .MuiButton-containedPrimary:hover { background: var(--hl-grad); color: var(--hl-on-accent); font-weight: var(--hl-weight-3); box-shadow: none; }
+.MuiButton-text:hover, .MuiIconButton-root:hover { background-color: var(--hl-fill); }
+.MuiButton-text.MuiButton-colorPrimary { color: var(--hl-ink); background-color: var(--hl-fill-2); }  /* picked, inside a page's own toolbar */
+.MuiButtonGroup-root, .MuiButton-contained { box-shadow: none; }
+@media (max-width: 600px) { .MuiAppBar-root .MuiButton-root { padding-inline: .5rem; } }
+.MuiChip-root { background-color: var(--hl-fill); color: var(--hl-ink-2); font-size: .95rem; }
+.paper-icon-button-light:hover:not(:disabled) { color: var(--hl-ink); background-color: var(--hl-fill-2); }
+.raised.button-submit:hover, .btnPlay:hover, .MuiButton-containedPrimary:hover { opacity: .92; }
+.emby-button:focus-visible, .paper-icon-button-light:focus-visible, .MuiButtonBase-root:focus-visible,
+.emby-input:focus-visible, .emby-select-withcolor:focus-visible, .textActionButton:focus-visible { outline: 2px solid var(--hl-accent) !important; outline-offset: 2px; }
+
+/* ---------- 7 · Fields ---------- */
+.emby-input, .emby-textarea, .emby-select-withcolor { background: var(--hl-well); color: var(--hl-ink); border: 1px solid var(--hl-line-2); border-radius: var(--hl-radius-s); }
+.emby-input:focus, .emby-textarea:focus, .emby-select-withcolor:focus { border-color: var(--hl-accent) !important; }
+.inputLabel, .inputLabelUnfocused, .selectLabel { color: var(--hl-ink-2); }
+.checkboxOutline { border-radius: 5px; }
+/* the same field look on pages built with MUI, like Settings > Display */
+.MuiFilledInput-root, .MuiFilledInput-root:hover, .MuiFilledInput-root.Mui-focused { background-color: var(--hl-well); border-radius: var(--hl-radius-s); box-shadow: inset 0 0 0 1px var(--hl-line-2); }
+.MuiFilledInput-root.Mui-focused { box-shadow: inset 0 0 0 1px var(--hl-accent); }
+.MuiFilledInput-root::before, .MuiFilledInput-root::after { display: none; }
+.MuiInputLabel-root, .MuiFormHelperText-root { color: var(--hl-ink-2); }
+.MuiFormHelperText-root { font-size: .92rem; }
+
+/* ---------- 8 · Cards: posters, episodes, people, libraries ---------- */
+.cardBox:not(.visualCardBox) .cardPadder { background-color: var(--hl-surface); box-shadow: none; }
+.cardScalable { border-radius: var(--hl-radius-s); }
+.cardBox:not(.visualCardBox) > .cardScalable { box-shadow: var(--hl-tile); }  /* painted once with the tile, never animated */
+.card:not(.show-animation) { contain: layout style; }  /* Jellyfin also cuts everything off at the tile's own box, and with it the left side of the shadow */
+.cardContent-shadow, .itemDetailImage { box-shadow: none; }
+.cardText-first { padding-top: .6em; font-weight: var(--hl-weight-2); }
+.cardText-secondary { font-size: calc(.95em * var(--hl-credits-size)); color: var(--hl-ink-2); }
+.cardTextCentered, .cardTextCentered > .textActionButton { text-align: start !important; }  /* every caption starts at the same edge, on every page */
+
+/* pointing at a card: the picture stays bright, gets a thin edge in your colour, and one shine with a few sparkles crosses it */
+/* the soft shade for the icons lies under the progress line, so the line keeps its full colour */
+.card-hoverable:hover .cardImageContainer::after, .card-hoverable:has(:focus-visible) .cardImageContainer::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(14 24 31 / .74), rgb(14 24 31 / 0) 48%); }
+.card-hoverable .cardOverlayContainer .cardImageContainer.cardImageContainer::after { content: none; }  /* library pages have a second, empty layer with the same name */
+.cardOverlayContainer { container-type: inline-size; background: none; box-shadow: inset 0 0 0 2px var(--hl-accent); transition: opacity .12s linear; }
+.card-hoverable:hover .cardScalable, .card-hoverable:has(:focus-visible) .cardScalable { overflow: hidden; }
+.card-hoverable:hover .cardScalable::after, .card-hoverable:has(:focus-visible) .cardScalable::after {
+  content: ""; position: absolute; z-index: 1; top: -10%; left: 0; width: 55%; height: 120%; pointer-events: none;
+  background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .1) 30%, rgb(255 255 255 / .5) 50%, rgb(255 255 255 / .1) 70%, rgb(255 255 255 / 0));
+  transform: translateX(-130%) skewX(-18deg); animation: hl-shine .75s cubic-bezier(.3, .1, .3, 1) both;
+}
+.card-hoverable:hover .cardScalable::before, .card-hoverable:has(:focus-visible) .cardScalable::before {
+  content: ""; position: absolute; z-index: 1; inset: 0; pointer-events: none; opacity: 0; animation: hl-sparkle .9s linear .12s both;
+  background:
+    radial-gradient(circle at 18% 30%, #fff 0 1px, rgb(255 255 255 / .35) 1.8px, transparent 3.5px), radial-gradient(circle at 31% 68%, var(--hl-accent) 0 1px, transparent 3px),
+    radial-gradient(circle at 44% 17%, #fff 0 1.2px, rgb(255 255 255 / .35) 2.2px, transparent 4.5px), radial-gradient(circle at 57% 51%, #fff 0 .8px, transparent 2.6px),
+    radial-gradient(circle at 69% 26%, var(--hl-accent) 0 1.2px, transparent 3.5px), radial-gradient(circle at 80% 62%, #fff 0 1px, rgb(255 255 255 / .35) 1.8px, transparent 3.5px), radial-gradient(circle at 90% 14%, #fff 0 .8px, transparent 2.6px);
+}
+@keyframes hl-shine { to { transform: translateX(230%) skewX(-18deg); } }
+@keyframes hl-sparkle { 0%, 100% { opacity: 0; } 30% { opacity: 1; } 48% { opacity: .35; } 66% { opacity: .9; } }
+/* moving through cards with the keyboard: a stronger edge that stays readable on any picture */
+.card-hoverable:has(:focus-visible) .cardOverlayContainer { box-shadow: inset 0 0 0 3px var(--hl-accent), inset 0 0 0 5px rgb(14 24 31 / .8); }
+
+/* everything on a poster lies on top of it: one shared shadow for Play, ticks, heart, dots and counts */
+.playedIndicator, .countIndicator, .cardIndicators .indicator, .mediaSourceIndicator, .cardOverlayContainer > .cardOverlayFab-primary, .itemProgressBar, .itemLinearProgress { box-shadow: var(--hl-lift); }
+.card-hoverable:hover .cardOverlayButton-br, .card-hoverable:has(:focus-visible) .cardOverlayButton-br { filter: drop-shadow(0 1px 1px rgb(6 10 14 / .8)) drop-shadow(0 1px 3px rgb(6 10 14 / .5)); }
+.cardOverlayContainer .cardOverlayButton, .cardOverlayContainer .cardOverlayButton:hover:not(:disabled) { color: #fff; border-radius: var(--hl-radius-xs); }
+
+/* Play sits bottom left, the other icons bottom right, all on one centre line. They shrink with the tile, so they never touch */
+.cardOverlayContainer > * { --hl-play: clamp(1.9rem, 20cqw, 2.45rem); --hl-foot: .8rem; --hl-icon: calc(var(--hl-play) * .64); }
+.cardOverlayContainer > .cardOverlayFab-primary, .cardOverlayContainer > .cardOverlayFab-primary:hover {
+  display: flex; align-items: center; justify-content: center; box-sizing: border-box; top: auto; right: auto; bottom: var(--hl-foot); left: .75rem; width: var(--hl-play); height: var(--hl-play); min-width: 0; margin: 0; padding: 0;
+  transform: none; background: var(--hl-accent); color: var(--hl-on-accent); border-radius: calc(var(--hl-play) * .24);
+}
+.cardOverlayContainer > .cardOverlayFab-primary:hover { background: color-mix(in srgb, var(--hl-accent) 78%, white); }
+.cardOverlayContainer > .cardOverlayButton-br { display: flex; align-items: center; bottom: var(--hl-foot); height: var(--hl-play); }
+[dir="ltr"] .cardOverlayContainer > .cardOverlayButton-br { right: .35rem; }
+[dir="rtl"] .cardOverlayContainer > .cardOverlayButton-br { left: .35rem; }
+.cardOverlayButton-br > .cardOverlayButton { flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: calc(var(--hl-play) * .9); height: calc(var(--hl-play) * .9); min-width: 0; margin: 0; padding: 0; }
+/* the icons themselves: same drawing, same size and same middle on every page */
+.cardOverlayContainer :is(.play_arrow, [data-testid="PlayArrowIcon"]) { --i: var(--hl-i-play); }
+.cardOverlayContainer :is(.check, [data-testid="CheckIcon"]), .playedIndicator :is(.check, [data-testid="CheckIcon"]) { --i: var(--hl-i-tick); }
+.cardOverlayContainer :is(.favorite, [data-testid="FavoriteIcon"]) { --i: var(--hl-i-heart); }
+.cardOverlayContainer :is(.more_vert, [data-testid="MoreVertIcon"]) { --i: var(--hl-i-more); }
+.playedIndicator { --hl-icon: 1.4em; }  /* just under half the circle is tick, the rest is room around it */
+:is(.cardOverlayContainer, .playedIndicator) :is(.play_arrow, .check, .favorite, .more_vert, [data-testid="PlayArrowIcon"], [data-testid="CheckIcon"], [data-testid="FavoriteIcon"], [data-testid="MoreVertIcon"]) {
+  display: block; flex: none; width: var(--hl-icon) !important; height: var(--hl-icon) !important; margin: 0; border-radius: 0; font-size: inherit !important; background: currentColor !important; -webkit-mask: var(--i) center / 100% 100% no-repeat; mask: var(--i) center / 100% 100% no-repeat;
+}
+:is(.cardOverlayContainer, .playedIndicator) :is(.play_arrow, .check, .favorite, .more_vert)::before { content: none; }
+:is(.cardOverlayContainer, .playedIndicator) :is([data-testid="PlayArrowIcon"], [data-testid="CheckIcon"], [data-testid="FavoriteIcon"], [data-testid="MoreVertIcon"]) > * { display: none; }
+/* watched is green, a favourite takes the accent. Library pages mark both with MUI's error red, home rows with a class of their own */
+.playstatebutton-icon-played, [data-testid="CheckIcon"].MuiSvgIcon-colorError { color: var(--hl-watched) !important; }
+.ratingbutton-icon-withrating, [data-testid="FavoriteIcon"].MuiSvgIcon-colorError { color: var(--hl-accent) !important; }
+
+/* the progress line has the lowest line to itself. Play and the icons sit clearly above it */
+.cardScalable:has(.itemProgressBar, .itemLinearProgress) .cardOverlayContainer > * { --hl-foot: 1.75rem; }
+.innerCardFooterClear { left: .75rem; right: .75rem; bottom: .7rem; width: auto; overflow: visible; }
+.itemProgressBar { height: 5px; border-radius: 5px; overflow: hidden; background: rgb(20 30 38 / .82); }
+.itemProgressBarForeground { border-radius: 5px; }
+.cardImageContainer > .itemLinearProgress { z-index: 1; left: .75rem; right: .75rem; bottom: .7rem; width: auto; height: 5px; border-radius: 5px; background: rgb(20 30 38 / .82); }  /* the same line on library pages */
+.card .itemLinearProgress .MuiLinearProgress-bar { background-color: var(--hl-accent); }
+.card-hoverable:hover :is(.itemProgressBar, .itemLinearProgress), .card-hoverable:has(:focus-visible) :is(.itemProgressBar, .itemLinearProgress) { background: rgb(255 255 255 / .34); }
+.layout-mobile .cardScalable > .cardOverlayButton-br[data-action="play"] { left: 0; right: auto; }
+/* the accent always means "yours": what you started, finished or picked */
+.playedIndicator, .countIndicator { font-weight: var(--hl-weight-3); border-radius: 50%; }
+
+/* ---------- 9 · Film page (also shows, seasons and episodes): everything centred over the picture, no poster ---------- */
+.itemDetailPage { --film-under: min(18.5rem, 42vh); --logo-h: clamp(7rem, 23vh, 19rem); --logo-w: min(84vw, clamp(40rem, 40vw, 72rem)); position: relative;
+  --film-top: max(calc(var(--logo-h) + 3rem), calc(100vh - 60px - var(--film-under))); }
+/* the picture gets the first screen. --film-under is the room kept at its foot for the facts, the buttons and the story, so all of it is there without scrolling */
+.itemDetailPage:has(.nameContainer > h3.itemName) { --film-under: min(21rem, 48vh); }            /* an episode has one line more */
+.itemDetailPage:has(> .detailLogo.hide) { --film-under: min(24.5rem, 56vh); --logo-h: 6rem; }     /* no logo picture: the title is text and stands in this room too */
+/* the picture. On a computer Jellyfin paints it behind the whole page. Here it ends a little above the foot of the window, so its middle moves up, clear of the logo,
+   and the sheet Jellyfin lays over it turns into a soft fade to the page colour. No blur and no mask, so it costs nothing while you scroll */
+body:has(.itemDetailPage:not(.hide)) .backdropImage { bottom: auto; height: 88vh; background-position: center 70%; }
+@media (min-aspect-ratio: 2/1) { body:has(.itemDetailPage:not(.hide)) .backdropImage { background-position: center 40%; } }  /* very wide windows cut more off the top */
+body:has(.itemDetailPage:not(.hide)) .backgroundContainer.withBackdrop { opacity: 1; background-color: transparent;
+  background-image: linear-gradient(to bottom, transparent 46vh, color-mix(in srgb, var(--hl-bg) 30%, transparent) 60vh, color-mix(in srgb, var(--hl-bg) 78%, transparent) 76vh, var(--hl-bg) 87.5vh); }
+/* on a phone the picture sits in .itemBackdrop */
+.itemDetailPage .itemBackdrop, .layout-desktop .itemDetailPage .itemBackdrop, .layout-mobile .itemDetailPage .itemBackdrop {
+  position: fixed; inset: 0 0 auto; height: 82vh; margin: 0; background-attachment: scroll; background-position: center 24%; animation-duration: .25s;
+}
+.layout-mobile .itemDetailPage .itemBackdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 50%, color-mix(in srgb, var(--hl-bg) 70%, transparent) 80%, var(--hl-bg) 99%); }
+html.layout-mobile body:has(.itemDetailPage:not(.hide)) .backgroundContainer { background-image: none; }  /* the page below is the same colour the picture fades to */
+/* a soft shade that moves with the text, so words stay readable on a bright picture */
+.itemDetailPage .detailPageWrapperContainer { position: relative; z-index: 1; padding-top: var(--film-top);
+  background: linear-gradient(to bottom, rgb(22 32 40 / 0) calc(var(--film-top) - var(--logo-h) - 6rem), rgb(22 32 40 / .1) calc(var(--film-top) - var(--logo-h)), rgb(22 32 40 / .28) calc(var(--film-top) - var(--logo-h) * .5), rgb(22 32 40 / .46) var(--film-top), rgb(22 32 40 / .46) calc(var(--film-top) + 8rem), rgb(22 32 40 / .36) calc(var(--film-top) + 70vh)); }
+/* where the browser can do it cheaply, the picture dims while you scroll down to the rows */
+@supports (animation-timeline: scroll()) {
+  .itemDetailPage .itemBackdrop { animation: hl-dim linear both !important; animation-timeline: scroll(root) !important; animation-range: 0 60vh !important; }
+  body:has(.itemDetailPage:not(.hide)) .backdropContainer { animation: hl-dim linear both; animation-timeline: scroll(root); animation-range: 0 60vh; }
+  @keyframes hl-dim { to { opacity: .35; } }
+}
+.itemDetailPage .detailPagePrimaryContainer { margin: 0; }
+.itemDetailPage .detailRibbon.padded-left, .layout-desktop .itemDetailPage .detailRibbon.padded-left, .layout-mobile .itemDetailPage .detailRibbon.padded-left { display: block; height: auto; margin: 0; padding: 0 var(--hl-gap); background: none; text-align: center; }
+.layout-desktop .itemDetailPage .infoWrapper, .layout-mobile .itemDetailPage .infoWrapper { padding: 0; text-shadow: 0 1px 12px rgb(8 14 20 / .55); }
+
+/* no poster. People, music and books have no film picture behind them, so those pages keep theirs, small and centred */
+.itemDetailPage .detailImageContainer { display: none; }
+.itemDetailPage:has(.musicParentName, .detailImageContainer .squareCard, .detailImageContainer .cardImageIcon.person, .detailImageContainer .cardImageIcon.book, #itemBirthday:not(.hide)) { --film-top: 9vh; }
+.itemDetailPage:has(.musicParentName, .detailImageContainer .squareCard, .detailImageContainer .cardImageIcon.person, .detailImageContainer .cardImageIcon.book, #itemBirthday:not(.hide)) .detailImageContainer { display: block; }
+.layout-desktop .itemDetailPage .detailImageContainer.hide-desktop, .layout-mobile .itemDetailPage .detailImageContainer.hide-mobile { display: none !important; }
+.itemDetailPage .detailImageContainer .card { position: static; float: none; width: 13rem; max-width: 46vw; margin: 0 auto 1.2rem; filter: none; }
+.itemDetailPage .detailImageContainer .cardScalable { box-shadow: 0 14px 40px rgb(8 14 20 / .5), 0 0 0 1px var(--hl-line-2); }
+
+/* the film's own logo, big and centred. With no logo picture, the title shows as text in the same place */
+.itemDetailPage .detailLogo { display: block; z-index: 2; top: calc(var(--film-top) - var(--logo-h) - .9rem); left: 0; right: 0; margin-inline: auto; width: var(--logo-w); height: var(--logo-h); background-position: center bottom; pointer-events: none; filter: drop-shadow(0 2px 14px rgb(8 14 20 / .5)); }
+.itemDetailPage:has(.musicParentName) .detailLogo { display: none; }  /* albums carry the artist's logo, not their own */
+.itemDetailPage .nameContainer { display: block; position: relative; }
+.itemDetailPage .nameContainer > h1 { box-sizing: border-box; max-width: 22ch; margin: 0 auto .3em; font-size: clamp(2.1rem, 5vw, 4.6rem); font-weight: var(--hl-weight-3); line-height: 1.06; letter-spacing: -.025em; text-align: center; white-space: normal; overflow: visible; overflow-wrap: break-word; }
+/* with a logo, the text title lies unseen on top of it: screen readers still read it, and on an episode it still opens the show */
+.itemDetailPage:has(> .detailLogo:not(.hide)):not(:has(.musicParentName)) .nameContainer > h1 { position: absolute; z-index: 3; bottom: calc(100% + .9rem); left: 50%; transform: translateX(-50%); width: var(--logo-w); max-width: none; height: var(--logo-h); margin: 0; overflow: hidden; color: transparent; text-shadow: none; }
+.itemDetailPage:has(> .detailLogo:not(.hide)):not(:has(.musicParentName)) .nameContainer > h1 :is(bdi, a) { display: block; height: 100%; padding: 0; border-radius: var(--hl-radius); }
+/* second line: the season and episode, or the original title */
+.itemDetailPage .nameContainer > h3 { margin: 0 0 .5em; padding: 0; font-size: 1.35rem; font-weight: var(--hl-weight-2); line-height: 1.3; letter-spacing: -.01em; text-align: center; white-space: normal; overflow: visible; }
+.itemDetailPage .nameContainer > h4 { margin: 0 0 .5em; font-size: 1.05rem; font-weight: var(--hl-weight); color: var(--hl-ink-2); text-align: center; white-space: normal; }
+.itemMiscInfo { gap: .3em 1.1em; font-size: calc(1.12rem * var(--hl-credits-size)); color: var(--hl-ink); }
+.itemMiscInfo .mediaInfoItem { margin: 0; }
+.itemDetailPage .infoWrapper .itemMiscInfo, .layout-mobile .itemDetailPage .infoWrapper .itemMiscInfo { justify-content: center; text-align: center; }
+.mediaInfoText { border-color: var(--hl-ink-2); border-radius: 5px; padding: 0 .4em; }
+
+/* Play is the main button of the page, the rest are plain icons with room around them */
+.itemDetailPage .mainDetailButtons, .layout-mobile .itemDetailPage .mainDetailButtons { flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; margin: 1.1rem 0 0; padding: 0; }
+.itemDetailPage .detailButton { padding: 0 !important; width: 2.8rem; height: 2.8rem; background: none; box-shadow: none; color: var(--hl-ink); filter: drop-shadow(0 1px 3px rgb(8 14 20 / .55)); }
+.itemDetailPage .detailButton:hover { background: var(--hl-fill-2); color: var(--hl-ink); }
+.itemDetailPage .detailButton.btnPlay { flex-direction: row; gap: .7rem; width: auto; min-width: 9.5rem; padding: 0 1.9rem 0 1.5rem !important; font-weight: var(--hl-weight-3); color: var(--hl-on-accent); background: var(--hl-grad); }
+.itemDetailPage .detailButton.btnPlay:hover { background: var(--hl-grad); color: var(--hl-on-accent); }
+.itemDetailPage .detailButton.btnPlay::after { content: attr(title); }  /* Jellyfin's own word, so it stays translated */
+/* outlined heart, drawn from the filled icon. It fills once the film is a favourite */
+@supports (-webkit-text-stroke: 1px white) {
+  .itemDetailPage .btnUserRating .favorite:not(.ratingbutton-icon-withrating) { color: transparent; -webkit-text-stroke: 1.6px var(--hl-ink); }
+  .itemDetailPage .playstatebutton-icon-played { -webkit-text-stroke: 1.6px var(--hl-watched); }
+}
+
+/* Under the buttons: the story, centred, then the panels in one row. They share the row, so two still fill it when one is missing, and they stack when there is no room */
+.layout-desktop .itemDetailPage .detailPagePrimaryContent, .layout-mobile .itemDetailPage .detailPagePrimaryContent { padding: 1.1rem var(--hl-gap) var(--hl-gap) !important; }  /* Jellyfin sets its own as important on phones */
+.itemDetailPage .detailSection { display: flex; flex-wrap: wrap; align-items: stretch; column-gap: var(--hl-gap); }
+.itemDetailPage .detailSectionContent { display: contents; }  /* lets the streaming panel, which sits inside the story, join the row */
+.itemDetailPage .detailSection > *, .itemDetailPage .detailSectionContent > * { flex: 0 0 100%; box-sizing: border-box; min-width: 0; order: 0; }
+.itemDetailPage .detailSectionContent > :not(.streaming-lookup-container) { padding-inline: 1.25rem; text-align: center; text-shadow: 0 1px 10px rgb(8 14 20 / .5); }
+.itemDetailPage .detailSectionContent > p:empty { display: none; }
+.itemDetailPage .tagline { margin: 0 0 .5em; font-size: 1.15rem; font-weight: var(--hl-weight-2); color: var(--hl-ink); }
+.itemDetailPage .overview { max-width: none; margin: 0; line-height: 1.6; font-size: 1.08rem; text-wrap: pretty; }  /* the full width of the window, like the panels below it */
+.itemDetailPage .overview p { margin: 0 0 .5em; }
+.itemDetailPage .overview-controls { justify-content: center; }
+.itemDetailPage .itemExternalLinks a, .itemDetailPage .itemTags a { font-weight: var(--hl-weight-2); }
+
+/* the three panels: where it streams (Jellyfin Enhanced plugin) · who made it · video, audio and subtitles */
+.itemDetailPage .detailSection .streaming-lookup-container, .itemDetailPage .detailSection > .itemDetailsGroup, .itemDetailPage .detailSection > .trackSelections { flex: 1 1 19rem; max-width: none; margin: var(--hl-gap) 0 0 !important; padding: 1.1rem 1.25rem; box-shadow: inset 0 1px 0 rgb(255 255 255 / .1); }
+.itemDetailPage .detailSection .streaming-lookup-container { order: 1; }
+.itemDetailPage .detailSection > .itemDetailsGroup { order: 2; }
+.itemDetailPage .detailSection > .trackSelections { order: 3; }
+.itemDetailPage .detailSection > .itemDetailsGroup ~ *, .itemDetailPage .streaming-lookup-container ~ * { order: 4; }
+.itemDetailPage .itemDetailsGroup:not(:has(.detailsGroupItem)) { display: none; }
+.itemDetailPage .detailsGroupItem, .itemDetailPage .trackSelections .selectContainer { max-width: none; margin: 0 0 .5rem !important; }
+.itemDetailPage .itemDetailsGroup > :last-child .detailsGroupItem, .itemDetailPage .trackSelections .selectContainer:last-child { margin-bottom: 0 !important; }
+.itemDetailPage .detailsGroupItem .label, .itemDetailPage .trackSelections .selectContainer .selectLabel { flex: 0 0 5.4em; margin: 0 .5em 0 0; color: var(--hl-ink-2); }
+.itemDetailPage .detailsGroupItem .label { font-size: inherit; font-weight: inherit; line-height: inherit; }
+.itemDetailPage .detailsGroupItem > :not(.label) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.itemDetailPage .trackSelections .selectContainer { align-items: center; }
+.itemDetailPage .trackSelections .selectContainer .detailTrackSelect { flex: 1; width: auto; min-width: 0; min-height: 2.5rem; padding: .3em 2em .3em .7em; white-space: nowrap; text-overflow: ellipsis; }
+.itemDetailPage .trackSelections .selectContainer .detailTrackSelect[disabled] { min-height: 1.9rem; padding-inline: 0; opacity: 1; }
+.itemDetailPage .trackSelections .selectArrowContainer { top: 50%; transform: translateY(-50%); line-height: 1; }
+/* the plugin brings its own box and its own blur. One panel is enough */
+.itemDetailPage .streaming-lookup-container > div { margin: 0 !important; padding: 0 !important; background: none !important; border: 0 !important; }
+.itemDetailPage .streaming-lookup-container div { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+.itemDetailPage .detailPageSecondaryContainer { padding: 0; }
+.itemDetailPage .detailPageSecondaryContainer .emby-scroller { margin-inline: -1.25rem; padding-inline: 1.25rem; }  /* tiles run to the edge of their box, and the first one keeps its shadow */
+.itemDetailPage .detailPageSecondaryContainer .verticalSection { background-color: rgb(36 51 62 / .84); padding: 1rem 1.25rem 0; }
+.itemDetailPage .detailSection > .verticalSection { margin: var(--hl-gap) 0 0 !important; padding: 1rem 1.25rem; background: rgb(36 51 62 / .84); border: 1px solid var(--hl-line); border-radius: var(--hl-radius); }  /* seasons, episodes and Next up */
+.layout-mobile .itemDetailPage { --film-under: 15.5rem; --logo-h: 15vh; }  /* facts and buttons can take two lines here */
+.layout-mobile .itemDetailPage:has(> .detailLogo.hide) { --film-under: 19.5rem; }
+.layout-mobile .itemDetailPage .mainDetailButtons { gap: .4rem .25rem; }
+.layout-mobile .itemDetailPage .detailButton.btnPlay { min-width: 8rem; margin-right: .3rem; padding: 0 1.4rem 0 1.1rem !important; }
+
+/* ---------- 10 · Library ---------- */
+.libraryPage > .itemsContainer.vertical-wrap { padding: .9rem 1rem 0 !important; }
+.libraryPage > .itemsContainer.padded-right-withalphapicker { margin-right: calc(var(--hl-gap) * 2 + 2.6rem); }
+.alphaPicker-fixed { right: var(--hl-gap) !important; width: 2.6rem; justify-content: center; background: var(--hl-pane); border: 1px solid var(--hl-line); border-radius: 999px; padding: .7rem 0; box-sizing: border-box; }
+.alphaPickerButton { font-family: var(--hl-credits); }
+.alphaPickerButton-selected { color: var(--hl-on-accent); background: var(--hl-accent); }
+
+/* ---------- 11 · Login ---------- */
+#loginPage > div { width: 100%; max-width: 28rem; margin-inline: auto; padding: 2rem; box-sizing: border-box; border-radius: calc(var(--hl-radius) * 1.35); }
+#loginPage h1 { margin: 0 0 1rem !important; font-size: 1.7rem; }
+#loginPage .btnForgotPassword, #loginPage .btnSelectServer { background: none; box-shadow: none; color: var(--hl-ink-2); }
+#loginPage .btnForgotPassword:hover, #loginPage .btnSelectServer:hover { color: var(--hl-ink); background: var(--hl-fill); }
+
+/* ---------- 12 · Sliders: one style for time and volume, everywhere ---------- */
+.mdl-slider-background-flex { height: 5px; margin-top: -2.5px; border-radius: 5px; background: rgb(255 255 255 / .2); }
+.mdl-slider-background-upper { background: rgb(255 255 255 / .22); }
+.mdl-slider-background-lower { background-color: var(--hl-accent); }
+.mdl-slider::-webkit-slider-thumb { background: #fff; box-shadow: 0 2px 8px rgb(8 14 20 / .5); }
+.mdl-slider::-moz-range-thumb { background: #fff; box-shadow: 0 2px 8px rgb(8 14 20 / .5); }
+.sliderBubble { background: var(--hl-glass-solid); border: 1px solid var(--hl-line); border-radius: 999px; }
+
+/* ---------- Lists, search and settings ---------- */
+.paperList { margin-inline: 0; }
+.searchFields { margin-bottom: 1.2rem; }
+.searchSuggestions, #myPreferencesMenuPage .verticalSection, #displayPreferencesPage form > .MuiStack-root > .MuiStack-root {
+  background: var(--hl-pane); border: 1px solid var(--hl-line); border-radius: var(--hl-radius); box-shadow: inset 0 1px 0 rgb(255 255 255 / .07);
+}
+.searchSuggestions { margin: 0 var(--hl-gap) var(--hl-gap); padding: .4rem 0 1.2rem; }
+#myPreferencesMenuPage .verticalSection { padding: .4rem 1rem 1rem; }
+#myPreferencesMenuPage a.emby-button { border-radius: var(--hl-radius-s); }
+#myPreferencesMenuPage a.emby-button:hover { background: var(--hl-fill); }
+#displayPreferencesPage form > .MuiStack-root > .MuiStack-root { padding: 1.4rem; }
+#displayPreferencesPage textarea[name="customCss"] { max-height: 14rem; overflow: auto !important; }  /* a long theme would push Save far down */
+
+/* ---------- 13 · Music bar at the bottom of the page ---------- */
+.appfooter { background: none; pointer-events: none; }
+.nowPlayingBar { margin: 0 var(--hl-gap) var(--hl-gap); pointer-events: auto; }
+.nowPlayingBar-hidden { transform: translate3d(0, calc(100% + var(--hl-gap) * 2), 0); }
+.nowPlayingBarTop { height: 4.6em; }
+.nowPlayingBarPositionContainer { left: var(--hl-radius); right: var(--hl-radius); }
+.nowPlayingBar .nowPlayingImage { height: 3.3em; width: 3.3em; margin-inline-start: .7em; background-size: cover; border-radius: var(--hl-radius-s); }
+.nowPlayingBarText { font-size: 1em; font-weight: var(--hl-weight-2); }
+.nowPlayingBarSecondaryText { font-size: calc(1em * var(--hl-credits-size)); font-weight: var(--hl-weight); color: var(--hl-ink-2); }
+.nowPlayingBar .mediaButton { color: var(--hl-ink); }
+.nowPlayingBar .playPauseButton, .nowPlayingBar .playPauseButton:hover { background: var(--hl-grad); color: var(--hl-on-accent) !important; margin-inline: .35em; }
+.nowPlayingBarCurrentTime { min-width: 7.6em; text-align: start; }  /* room for the longest time, so the buttons never shift */
+.buttonActive { color: var(--hl-accent) !important; }
+
+/* ---------- 14 · Video player. No blur here on purpose: the video moves behind it on every frame ---------- */
+.osdHeader.skinHeader-withBackground { background: none; height: auto; padding: var(--hl-gap); }
+.osdHeader .videoOsd-appBar { background: rgb(28 40 49 / .74); border: 1px solid var(--hl-line); border-radius: var(--hl-radius); padding-inline: .5rem 1rem; }
+.videoOsdBottom { left: var(--hl-gap); right: var(--hl-gap); bottom: var(--hl-gap); padding: 1rem .6rem .7rem; color: var(--hl-ink);
+  background: rgb(28 40 49 / .74); border: 1px solid var(--hl-line); border-radius: calc(var(--hl-radius) * 1.2); box-shadow: var(--hl-shade); }
+.videoOsdBottom .osdTitle { font-size: 1.35rem; }
+.osdTextContainer { margin-bottom: .3em; }
+.osdPositionText, .osdDurationText { min-width: 4.5em; box-sizing: border-box; }
+.osdDurationText { justify-content: flex-end; }  /* the time line keeps its length when an hour starts */
+.videoOsdBottom .btnPause, .videoOsdBottom .btnPause:hover { background: var(--hl-grad); color: var(--hl-on-accent) !important; margin-inline: .4em; }
+.upNextContainer { background: rgb(28 40 49 / .86); border: 1px solid var(--hl-line); border-radius: var(--hl-radius); }
+
+/* ---------- 15 · Phone ---------- */
+.layout-mobile { --hl-gap: 9px; --hl-radius: 16px; }
+.layout-mobile .padded-left .sectionTitle { font-size: 1.2rem; }
+
+/* ---------- 16 · Less motion for people who ask for it ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .itemDetailPage .itemBackdrop, .backdropContainer { animation: none !important; }
+}
+/* ---------- 17 · Less see-through for people who ask for it ---------- */
+@media (prefers-reduced-transparency: reduce) { :root { --hl-blur: none; --hl-glass: var(--hl-glass-solid); } }
+
+/* ---------- 18 · The font, inside the file, so nothing loads from outside ----------
+   Manrope, copyright 2019 The Manrope Project Authors, SIL Open Font License 1.1 */
+@font-face { font-family: "Manrope"; font-weight: 500 700; font-display: swap; src: url(data:font/woff2;base64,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) format("woff2"); }

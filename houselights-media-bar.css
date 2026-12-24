@@ -1,0 +1,89 @@
+/* Houselights 1.0.0 · the slideshow on home. Optional, and it needs houselights.css before it
+   github.com/paraminder-dhiman/houselights · MIT licence
+   For the Media Bar Enhanced plugin (CodeDevMLH/jellyfin-plugin-media-bar-enhanced, read at 3.13.1.0), which builds on MakD's Jellyfin Media Bar and IAmParadox27's plugin.
+   The plugin adds the slideshow, this file only dresses it. Class names come from its public source, no code was copied.
+   Without the plugin this file does nothing and home starts with your rows.
+   The plugin's compact phone sizes and its split screen trailer keep their own layout, and only take the colours and the font. */
+
+:root {
+  --m-height: 84vh;           /* how tall the slideshow is */
+  --m-peek: 10vh;             /* how far your first row climbs over its lower edge */
+  --m-side: var(--hl-side);   /* the text starts right above your row titles */
+}
+@media (min-width: 768px) { body:has(#slides-container:not(.media-bar-hidden)) .homeSectionsContainer { top: calc(var(--m-height) - var(--m-peek) - 74px); } }
+
+/* ---------- Colours, font and buttons: every layout ---------- */
+#slides-container :is(.misc-info, .runTime, .date, .genre, .plot, .play-button, .trailer-button, .slide-counter, .logo-title-fallback) { font-family: var(--hl-font); }
+#slides-container :is(.misc-info, .genre) { font-weight: var(--hl-weight); font-variant-numeric: tabular-nums; color: var(--hl-ink); }
+#slides-container .misc-info { gap: .3em .75em; flex-wrap: wrap; }
+#slides-container .genre { color: var(--hl-ink-2); }
+#slides-container .separator-icon { font-size: 5px; color: var(--hl-ink-2); }
+#slides-container .age-rating { padding: 0 .4em; font-weight: var(--hl-weight); color: var(--hl-ink); background: none; box-shadow: inset 0 0 0 1px var(--hl-ink-2); }
+#slides-container .plot { font-weight: var(--hl-weight); color: var(--hl-ink); }
+#slides-container .play-button, #slides-container .play-button:hover, #slides-container .play-button:focus { padding: 0 1.6rem 0 1.1rem; height: 3rem; border-radius: 999px; background: var(--hl-grad); color: var(--hl-on-accent); font-weight: var(--hl-weight-3); font-size: 1.05rem; box-shadow: none; }
+#slides-container :is(.detail-button, .favorite-button, .trailer-button) { height: 3rem; border: 0; border-radius: 999px; color: var(--hl-ink); background: var(--hl-fill); box-shadow: inset 0 0 0 1px var(--hl-line-2); font-size: 1.05rem; }
+#slides-container :is(.detail-button, .favorite-button) { width: 3rem; padding: 0; }
+#slides-container .trailer-button { padding: 0 1.3rem 0 1rem; font-weight: var(--hl-weight-2); }
+#slides-container :is(.detail-button, .favorite-button, .trailer-button):hover { background: var(--hl-fill-2); opacity: 1; }
+#slides-container .favorite-button.favorited { color: var(--hl-accent); }
+#slides-container button:focus-visible { outline: 2px solid var(--hl-accent); outline-offset: 2px; }
+#slides-container .slide-counter { font-size: 1rem; font-weight: var(--hl-weight-2); letter-spacing: 0; font-variant-numeric: tabular-nums; color: var(--hl-ink); }
+#slides-container .media-bar-progress-bar { background-color: var(--hl-fill-2); }
+#slides-container .media-bar-progress-fill, .progress-bar-navbar .media-bar-progress-fill { background-color: var(--hl-accent) !important; }
+#slides-container .dot { background-color: rgb(255 255 255 / .38); }
+#slides-container .dot.active { background-color: var(--hl-ink); }
+#slides-container .pause-button, #slides-container .mute-button { text-shadow: var(--hl-lift); opacity: .7; }
+@media (min-width: 768px) { body.jellyfin-v12 #slides-container :is(.pause-button, .mute-button) { top: calc(60px + 1rem); } }
+.MuiAppBar-root .media-bar-settings-button { width: var(--nav-icon) !important; height: var(--nav-icon) !important; padding: 0 !important; border-radius: var(--hl-radius-xs) !important; }
+
+/* ---------- The picture: still, because glass over a moving picture has to be blurred again on every frame ---------- */
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) { height: var(--m-height); }
+#slides-container .backdrop.animate, #slides-container .logo.animate { animation: none; }
+#slides-container .backdrop { object-position: center 28%; will-change: auto; }  /* the plugin keeps a layer in graphics memory for every slide, a still picture needs none */
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .backdrop-container { border-radius: 0; -webkit-mask-image: linear-gradient(#000 60%, transparent 97%); mask-image: linear-gradient(#000 60%, transparent 97%); }
+/* a soft shade at the foot of the picture, so the text stays readable on a bright one, and a little under the top bar. It lies over a playing trailer too */
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .backdrop-overlay { border-radius: 0; background: linear-gradient(rgb(14 22 30 / .4), rgb(14 22 30 / 0) 24%); -webkit-mask-image: none; mask-image: none; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to bottom, rgb(14 22 30 / 0) 22%, rgb(14 22 30 / .3) 42%, rgb(14 22 30 / .62) 62%, rgb(14 22 30 / .66) 80%, rgb(14 22 30 / 0) 99%); }
+
+/* ---------- The text: big logo, wide story, no box ----------
+   The plugin puts every piece of a slide at a fixed height. Here they stack in one column instead, along the foot of the picture.
+   The plugin's own shade layer is not needed any more. */
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide { display: grid; box-sizing: border-box; grid-template: repeat(5, auto) / min(100%, 108rem); align-content: end; justify-content: start; padding: 0 var(--m-side) calc(var(--m-peek) + var(--hl-gap)); }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > :is(.logo-container, .info-container, .genre, .plot-container, .button-container) { position: relative; inset: auto; transform: none; width: auto; max-width: none; height: auto; max-height: none; margin: 0; justify-content: flex-start; text-align: start; text-shadow: 0 1px 8px rgb(8 14 20 / .55); }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .logo-container { grid-area: 1 / 1; display: flex !important; align-items: flex-end; margin-bottom: 1.1rem; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .info-container { grid-area: 2 / 1; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .genre { grid-area: 3 / 1; margin-top: .3rem; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .plot-container { grid-area: 4 / 1; display: block; margin-top: .75rem; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .button-container { grid-area: 5 / 1; flex-wrap: wrap; gap: .55rem; margin-top: 1.2rem; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > :is(.gradient-overlay, .poster-container) { display: none; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .play-button { order: -1; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .logo { position: static; transform: none; max-width: min(100%, 34rem); max-height: clamp(8rem, 23vh, 16rem); object-position: left bottom; filter: drop-shadow(0 2px 10px rgb(8 14 20 / .45)); }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .logo-title-fallback { padding: 0; margin: 0; font-size: clamp(2.6rem, 4.4vw, 4.4rem) !important; line-height: 1.08; letter-spacing: -.025em; text-align: start; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .plot { font-size: 1.08rem; line-height: 1.55; line-clamp: 3; -webkit-line-clamp: 3; text-wrap: pretty; }
+
+/* ---------- Counter or dots, with an arrow on each side, in one pill bottom right ---------- */
+#slides-container { --m-pill: 11rem; }
+#slides-container:not(.has-counter) { --m-pill: 24rem; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .dots-container { inset: auto var(--m-side) calc(var(--m-peek) + var(--hl-gap)) auto; transform: none; box-sizing: border-box; width: var(--m-pill); height: 3rem; padding: 0 2.8rem !important; scale: none;
+  background: rgb(28 40 49 / .74); border: 1px solid var(--hl-line); border-radius: 999px; box-shadow: var(--hl-shade); }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide-counter { margin: -.3rem 0 0; padding: 0; min-width: 0; background: none; border: 0; box-shadow: none; text-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .progress-bar-dots { left: 3.3rem; right: 3.3rem; bottom: .5rem; width: auto; height: 3px; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow { display: flex !important; align-items: center; justify-content: center; opacity: 1 !important; visibility: visible !important; top: auto; bottom: calc(var(--m-peek) + var(--hl-gap) + .35rem); transform: none; width: 2.3rem; height: 2.3rem; border-radius: 999px; color: var(--hl-ink); background: none; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow:hover { transform: none; color: var(--hl-accent); background: var(--hl-tint); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .left-arrow { left: auto; right: calc(var(--m-side) + var(--m-pill) - 2.65rem); }
+body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .right-arrow { right: calc(var(--m-side) + .35rem); }
+
+/* ---------- Phone: the plugin starts the rows at about 73 percent of the screen, so the text ends just above that ---------- */
+@media (max-width: 767px) {
+  :root { --m-height: 82vh; --m-peek: 11vh; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide { grid-template-columns: 100%; padding-inline: var(--m-side); padding-bottom: calc(var(--m-peek) + 1.5rem); }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .logo-container { margin-bottom: .8rem; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .slide > .button-container { margin-top: 1rem; flex-wrap: nowrap; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .logo { max-width: 80%; max-height: 17vh; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .plot { line-clamp: 3; -webkit-line-clamp: 3; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .play-button { flex: 1; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .arrow { display: none !important; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .dots-container { inset: auto 0 calc(var(--m-peek) - .3rem) 0; margin: auto; width: max-content; height: 1.6rem; padding: 0 !important; background: none; border: 0; box-shadow: none; }
+  body:not(.media-bar-mobile-16-9, .media-bar-mobile-4-3) #slides-container:not(.split-screen-trailer) .progress-bar-dots { left: 0; right: 0; bottom: 0; }
+}
