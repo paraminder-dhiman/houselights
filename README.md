@@ -8,6 +8,8 @@ A calm glass theme for Jellyfin 12. Dark slate, one lilac accent, and the same l
 
 ![A library](pictures/library.jpg)
 
+![The video player](pictures/player.jpg)
+
 The films in these pictures are invented. The pictures come from a mockup that uses the theme's own file, not from a real server. The extra icons in the top bar come from plugins and are not part of the theme.
 
 ## What it covers
@@ -25,8 +27,8 @@ The films in these pictures are invented. The pictures come from a mockup that u
 Both ways use the same two lines. Leave the second one out if you don't use the slideshow plugin described below.
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.0.0/houselights.css");
-@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.0.0/houselights-media-bar.css");
+@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.1.0/houselights.css");
+@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.1.0/houselights-media-bar.css");
 ```
 
 The lines have to stay at the very top of the box, above any other CSS.
@@ -86,9 +88,19 @@ Put your own values below the import lines. The first block in `houselights.css`
 :root { --hl-tile: none; }
 ```
 
+**Subtitles and the player controls**
+
+While the controls show, subtitles step up so nothing covers them. In Chrome, Brave and other browsers that draw subtitles themselves, a theme can't see where you placed them, so they all move by the same small step. If you keep subtitles at the top of the picture there, turn that off:
+
+```css
+:root { --hl-sub-lift: 0rem; }
+```
+
+ASS, PGS and VobSub subtitles keep their own place.
+
 ## Update
 
-Each version has its own number in the import lines. To move to a newer one, change `v1.0.0` in both lines. Nothing changes by itself.
+Each version has its own number in the import lines. To move to a newer one, change `v1.1.0` in both lines. Nothing changes by itself.
 
 ## Remove it
 

@@ -1,4 +1,4 @@
-/* Houselights 1.0.0 · a theme for Jellyfin
+/* Houselights 1.1.0 · a theme for Jellyfin
    github.com/paraminder-dhiman/houselights · MIT licence, the font inside has its own (OFL)
    For Jellyfin 12, Modern layout, desktop and phone. TV is not covered.
    Selectors were checked against jellyfin-web 12.4. Names that start with Mui are MUI's own standard class names.
@@ -48,6 +48,8 @@
   --hl-tint: color-mix(in srgb, var(--hl-accent) 15%, transparent);   /* behind the tab you are on */
   --hl-lift: 0 1px 2px rgb(6 10 14 / .85), 0 1px 6px rgb(6 10 14 / .5);  /* the one shadow for everything that lies on a poster */
   --hl-tile: 0 0 0 1px rgb(255 255 255 / .12), 0 5px 13px rgb(6 10 14 / .75);   /* a thin light edge and one soft shadow, so tiles lie on top of the page. Set it to none to turn it off */
+  --hl-osd: 6.6rem;            /* how high the player's controls reach */
+  --hl-sub-lift: 3.25rem;      /* how far the browser's own subtitles step up while the controls show. Set it to 0rem if you keep subtitles at the top */
   --hl-side: calc(var(--hl-gap) + 1.25rem);               /* where text starts at the left edge, on every page */
   /* small icons on tiles and row arrows, drawn here. Jellyfin 12.4 uses an icon font on some rows and svg icons on others, which sit at different heights: this way they are the same everywhere */
   --hl-i-play: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.6 5.6v12.8L18.2 12z' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -117,7 +119,13 @@ body:has(#loginPage:not(.hide)) .backgroundContainer.withBackdrop { opacity: .3;
 
 .MuiMenu-paper, .MuiPopover-paper, .actionSheet { border-radius: calc(var(--hl-radius) * .85) !important; }
 .MuiDrawer-paper { top: var(--hl-gap); bottom: var(--hl-gap); left: var(--hl-gap); height: auto; border-radius: var(--hl-radius) !important; }
-.MuiMenuItem-root, .actionSheetMenuItem, .MuiListItemButton-root { margin-inline: 6px; border-radius: var(--hl-radius-s); min-height: 2.75rem; }
+.MuiMenuItem-root, .MuiListItemButton-root, .emby-button.actionSheetMenuItem { margin-inline: 6px; border-radius: var(--hl-radius-s); min-height: 2.75rem; }
+/* Jellyfin's own menus: 6px around the rows on every side, the title and the first icon on one line, the same room left and right inside a row */
+.actionSheetContent { padding: 6px 0 !important; }
+.emby-button.actionSheetMenuItem { width: auto; padding: .25em .5em; }  /* their full width plus our side room ran past the edge */
+.actionSheetContent-centered { align-items: stretch; text-align: start; }
+.actionSheetTitle, .actionSheetText { padding-inline: calc(6px + 1.1rem); }
+[dir] .actionSheetItemAsideText { margin-inline-end: .65em; }
 .MuiMenuItem-root:hover, .MuiListItemButton-root:hover { background-color: var(--hl-fill); }
 .MuiMenuItem-root.Mui-selected, .MuiMenuItem-root.Mui-selected:hover, .MuiListItemButton-root.Mui-selected { color: var(--hl-ink); background-color: var(--hl-fill-2); }
 
@@ -198,7 +206,14 @@ body:has(#loginPage:not(.hide)) .backgroundContainer.withBackdrop { opacity: .3;
 .sectionTitleTextButton:hover, .sectionTitleTextButton:hover > .material-icons { color: var(--hl-ink); }
 
 /* ---------- 6 · Buttons: pills, and one main button ---------- */
-.emby-button, .MuiButton-root, .MuiToggleButton-root { border-radius: 999px; font-weight: var(--hl-weight-2); transition: background-color .12s linear, color .12s linear; }
+.emby-button, .MuiButton-root, .MuiToggleButton-root { border-radius: 999px; font-weight: var(--hl-weight-2); }
+.paper-icon-button-light, .MuiIconButton-root:not(:has(.MuiAvatar-root)) { border-radius: var(--hl-radius-xs); }  /* icon buttons: a nearly square shape, on every page */
+/* a click: the button gets a little smaller and springs back. Only its size moves, and only while you press */
+.emby-button, .paper-icon-button-light, .MuiButton-root, .MuiToggleButton-root, .MuiIconButton-root, .MuiMenuItem-root, .MuiListItemButton-root { transition: background-color .12s linear, color .12s linear, opacity .12s linear, scale .3s cubic-bezier(.3, 1.5, .5, 1); }
+:is(.emby-button, .paper-icon-button-light, .MuiButton-root, .MuiToggleButton-root, .MuiIconButton-root, .MuiMenuItem-root, .MuiListItemButton-root):active:not(:disabled) { scale: var(--hl-press, .9); overflow: visible; transition-duration: .08s; transition-timing-function: ease-out; }
+:is(.emby-button, .paper-icon-button-light, .MuiButton-root, .MuiToggleButton-root, .MuiIconButton-root, .MuiMenuItem-root, .MuiListItemButton-root):active:not(:disabled)::before { content: ""; position: absolute; inset: -10px; }  /* a click near the edge still counts while the button is smaller */
+.raised, .MuiButton-root, .btnPlay { --hl-press: .95; }
+.actionSheetMenuItem, .MuiMenuItem-root, .MuiListItemButton-root, .listItem, .emby-button.block, #myPreferencesMenuPage a.emby-button { --hl-press: .98; }
 a[data-role="button"], .raised, .fab { background: var(--hl-fill); color: var(--hl-ink); box-shadow: inset 0 0 0 1px var(--hl-line-2); }
 .raised:focus:not(.button-submit, .button-delete), .fab:focus { background: var(--hl-fill); }  /* plain Jellyfin leaves a clicked button in the accent colour */
 .raised:hover:not(.button-submit, .button-delete) { background: var(--hl-fill-2); }
@@ -210,8 +225,11 @@ a[data-role="button"], .raised, .fab { background: var(--hl-fill); color: var(--
 .MuiChip-root { background-color: var(--hl-fill); color: var(--hl-ink-2); font-size: .95rem; }
 .paper-icon-button-light:hover:not(:disabled) { color: var(--hl-ink); background-color: var(--hl-fill-2); }
 .raised.button-submit:hover, .btnPlay:hover, .MuiButton-containedPrimary:hover { opacity: .92; }
-.emby-button:focus-visible, .paper-icon-button-light:focus-visible, .MuiButtonBase-root:focus-visible,
-.emby-input:focus-visible, .emby-select-withcolor:focus-visible, .textActionButton:focus-visible { outline: 2px solid var(--hl-accent) !important; outline-offset: 2px; }
+/* the ring is for the keyboard. Jellyfin hands the focus back to the last button by script, and a key pressed after a click counts as keyboard use too, so the ring stays away from a button under the pointer */
+:is(.emby-button, .paper-icon-button-light, .MuiButtonBase-root, .textActionButton):focus-visible:not(:hover),
+.emby-input:focus-visible, .emby-select-withcolor:focus-visible { outline: 2px solid var(--hl-ring, var(--hl-accent)) !important; outline-offset: 2px; }
+/* on tiles and in the player it also waits until the mouse has been still for a few seconds */
+.layout-desktop body:not(.mouseIdle) :is(.cardOverlayContainer, .videoOsdBottom) { --hl-ring: transparent; }
 
 /* ---------- 7 · Fields ---------- */
 .emby-input, .emby-textarea, .emby-select-withcolor { background: var(--hl-well); color: var(--hl-ink); border: 1px solid var(--hl-line-2); border-radius: var(--hl-radius-s); }
@@ -255,6 +273,8 @@ a[data-role="button"], .raised, .fab { background: var(--hl-fill); color: var(--
 }
 @keyframes hl-shine { to { transform: translateX(230%) skewX(-18deg); } }
 @keyframes hl-sparkle { 0%, 100% { opacity: 0; } 30% { opacity: 1; } 48% { opacity: .35; } 66% { opacity: .9; } }
+/* a clicked tile lets go of its edge and icons once the pointer has left */
+.card-hoverable:focus-within:not(:hover):not(:has(:focus-visible)) .cardOverlayContainer { opacity: 0; }
 /* moving through cards with the keyboard: a stronger edge that stays readable on any picture */
 .card-hoverable:has(:focus-visible) .cardOverlayContainer { box-shadow: inset 0 0 0 3px var(--hl-accent), inset 0 0 0 5px rgb(14 24 31 / .8); }
 
@@ -269,7 +289,8 @@ a[data-role="button"], .raised, .fab { background: var(--hl-fill); color: var(--
   display: flex; align-items: center; justify-content: center; box-sizing: border-box; top: auto; right: auto; bottom: var(--hl-foot); left: .75rem; width: var(--hl-play); height: var(--hl-play); min-width: 0; margin: 0; padding: 0;
   transform: none; background: var(--hl-accent); color: var(--hl-on-accent); border-radius: calc(var(--hl-play) * .24);
 }
-.cardOverlayContainer > .cardOverlayFab-primary:hover { background: color-mix(in srgb, var(--hl-accent) 78%, white); }
+.cardOverlayContainer > .cardOverlayFab-primary:is(:hover, :focus-visible) { background: color-mix(in srgb, var(--hl-accent) 78%, white); }
+.cardOverlayButton-br > .cardOverlayButton:focus-visible { background-color: rgb(255 255 255 / .22); }
 .cardOverlayContainer > .cardOverlayButton-br { display: flex; align-items: center; bottom: var(--hl-foot); height: var(--hl-play); }
 [dir="ltr"] .cardOverlayContainer > .cardOverlayButton-br { right: .35rem; }
 [dir="rtl"] .cardOverlayContainer > .cardOverlayButton-br { left: .35rem; }
@@ -358,6 +379,7 @@ html.layout-mobile body:has(.itemDetailPage:not(.hide)) .backgroundContainer { b
 
 /* Play is the main button of the page, the rest are plain icons with room around them */
 .itemDetailPage .mainDetailButtons, .layout-mobile .itemDetailPage .mainDetailButtons { flex-wrap: wrap; justify-content: center; gap: .4rem 1rem; margin: 1.1rem 0 0; padding: 0; }
+.itemDetailPage .detailButton:not(.btnPlay) { border-radius: var(--hl-radius-xs); }
 .itemDetailPage .detailButton { padding: 0 !important; width: 2.8rem; height: 2.8rem; background: none; box-shadow: none; color: var(--hl-ink); filter: drop-shadow(0 1px 3px rgb(8 14 20 / .55)); }
 .itemDetailPage .detailButton:hover { background: var(--hl-fill-2); color: var(--hl-ink); }
 .itemDetailPage .detailButton.btnPlay { flex-direction: row; gap: .7rem; width: auto; min-width: 9.5rem; padding: 0 1.9rem 0 1.5rem !important; font-weight: var(--hl-weight-3); color: var(--hl-on-accent); background: var(--hl-grad); }
@@ -430,7 +452,7 @@ html.layout-mobile body:has(.itemDetailPage:not(.hide)) .backgroundContainer { b
 .mdl-slider-background-lower { background-color: var(--hl-accent); }
 .mdl-slider::-webkit-slider-thumb { background: #fff; box-shadow: 0 2px 8px rgb(8 14 20 / .5); }
 .mdl-slider::-moz-range-thumb { background: #fff; box-shadow: 0 2px 8px rgb(8 14 20 / .5); }
-.sliderBubble { background: var(--hl-glass-solid); border: 1px solid var(--hl-line); border-radius: 999px; }
+.sliderBubble { background: var(--hl-glass-solid); border: 1px solid var(--hl-line); border-radius: var(--hl-radius-s); overflow: hidden; }  /* it can hold a small picture of the film */
 
 /* ---------- Lists, search and settings ---------- */
 .paperList { margin-inline: 0; }
@@ -455,20 +477,46 @@ html.layout-mobile body:has(.itemDetailPage:not(.hide)) .backgroundContainer { b
 .nowPlayingBarText { font-size: 1em; font-weight: var(--hl-weight-2); }
 .nowPlayingBarSecondaryText { font-size: calc(1em * var(--hl-credits-size)); font-weight: var(--hl-weight); color: var(--hl-ink-2); }
 .nowPlayingBar .mediaButton { color: var(--hl-ink); }
-.nowPlayingBar .playPauseButton, .nowPlayingBar .playPauseButton:hover { background: var(--hl-grad); color: var(--hl-on-accent) !important; margin-inline: .35em; }
+.nowPlayingBar .playPauseButton, .nowPlayingBar .playPauseButton:hover { background: var(--hl-grad); color: var(--hl-on-accent) !important; margin-inline: .35em; border-radius: var(--hl-radius-s); }
 .nowPlayingBarCurrentTime { min-width: 7.6em; text-align: start; }  /* room for the longest time, so the buttons never shift */
 .buttonActive { color: var(--hl-accent) !important; }
 
-/* ---------- 14 · Video player. No blur here on purpose: the video moves behind it on every frame ---------- */
-.osdHeader.skinHeader-withBackground { background: none; height: auto; padding: var(--hl-gap); }
-.osdHeader .videoOsd-appBar { background: rgb(28 40 49 / .74); border: 1px solid var(--hl-line); border-radius: var(--hl-radius); padding-inline: .5rem 1rem; }
-.videoOsdBottom { left: var(--hl-gap); right: var(--hl-gap); bottom: var(--hl-gap); padding: 1rem .6rem .7rem; color: var(--hl-ink);
-  background: rgb(28 40 49 / .74); border: 1px solid var(--hl-line); border-radius: calc(var(--hl-radius) * 1.2); box-shadow: var(--hl-shade); }
+/* ---------- 14 · Video player: no boxes, the controls lie on a small dark fade. No blur, because the video moves behind it on every frame ---------- */
+.osdHeader.skinHeader-withBackground { height: auto; padding: .35rem 0 3.2rem; pointer-events: none !important; background: linear-gradient(rgb(0 0 0 / .7), rgb(0 0 0 / .36) 48%, rgb(0 0 0 / 0)); }
+.osdHeader .videoOsd-appBar { padding-inline: .7rem; pointer-events: auto; }
+.videoOsdBottom { padding: 4.5rem env(safe-area-inset-right) max(.8rem, env(safe-area-inset-bottom)) env(safe-area-inset-left); color: var(--hl-ink); background: linear-gradient(to top, rgb(0 0 0 / .8), rgb(0 0 0 / .5) 46%, rgb(0 0 0 / 0)); }
+/* the time line lies under the buttons. reading-flow lets the Tab key follow what you see, in browsers that know it */
+.videoOsdBottom .osdControls { display: flex; flex-direction: column; reading-flow: flex-visual; padding-inline: 1.2rem; }
+.osdControls > .flex { order: 1; }
+.osdControls > .buttons { padding: 0; margin-inline: -.6rem; }  /* so the outer icons stand above the ends of the line below */
 .videoOsdBottom .osdTitle { font-size: 1.35rem; }
 .osdTextContainer { margin-bottom: .3em; }
-.osdPositionText, .osdDurationText { min-width: 4.5em; box-sizing: border-box; }
-.osdDurationText { justify-content: flex-end; }  /* the time line keeps its length when an hour starts */
-.videoOsdBottom .btnPause, .videoOsdBottom .btnPause:hover { background: var(--hl-grad); color: var(--hl-on-accent) !important; margin-inline: .4em; }
+.osdPositionText, .osdDurationText { min-width: 2.9em; padding: 0; box-sizing: border-box; }
+.osdDurationText { justify-content: flex-end; }
+/* Play is only its icon, in the colours of the main button */
+.videoOsdBottom .btnPause { margin-inline: .5em; padding: .2em; }
+.videoOsdBottom .btnPause > .material-icons { font-size: 2.6em; background: var(--hl-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* the playhead: a small white piece of the line. It grows when you point at the line or reach it with the keyboard */
+.videoOsdBottom .mdl-slider::-webkit-slider-thumb { border-radius: 0; box-shadow: none; transform: none; background: linear-gradient(#fff, #fff) center / 4px var(--head, 5px) no-repeat; }
+.videoOsdBottom .mdl-slider::-moz-range-thumb { border-radius: 0; box-shadow: none; transform: none; background: linear-gradient(#fff, #fff) center / 4px var(--head, 5px) no-repeat; }
+.videoOsdBottom .mdl-slider:is(:hover, :focus-visible) { --head: 13px; }
+/* chapters: small dark gaps in the line */
+.sliderMarkerContainer { z-index: 1; pointer-events: none; }
+.videoOsdBottom .sliderMarker { height: 5px; transform: translateY(calc(.625em - 2.5px)); background-color: rgb(0 0 0 / .6); }
+
+/* subtitles step up while the controls show, and back down with them. Two kinds: */
+/* 1 · drawn by Jellyfin (Firefox, Safari, Edge, or "Custom" in the subtitle settings). They move only as far as they have to, so your own position counts: --at is that position, read from what Jellyfin writes on the line */
+.videoSubtitles > * { transition: transform .2s ease-out; }
+.videoSubtitles > [style*="margin-bottom: 0em"] { --at: 0em; }
+.videoSubtitles > [style*="margin-bottom: 1.35em"] { --at: 1.35em; }
+.videoSubtitles > [style*="margin-bottom: 2.7em"] { --at: 2.7em; }
+.videoSubtitles > [style*="margin-bottom: 4.05em"] { --at: 4.05em; }
+.videoSubtitles > [style*="margin-bottom: 5.4em"] { --at: 5.4em; }
+body:has(.videoOsdBottom-maincontrols:not(.videoOsdBottom-hidden, .hide)) .videoSubtitles > * { transform: translateY(min(0px, var(--at, 99em) - var(--hl-osd))); }
+/* 2 · drawn by the browser (Chrome, Brave). CSS can't read their position there, so all of them move by the same small step */
+.htmlvideoplayer::-webkit-media-text-track-container { transition: transform .2s ease-out; }
+body:has(.videoOsdBottom-maincontrols:not(.videoOsdBottom-hidden, .hide)) .htmlvideoplayer::-webkit-media-text-track-container { transform: translateY(calc(-1 * var(--hl-sub-lift))); }
+
 .upNextContainer { background: rgb(28 40 49 / .86); border: 1px solid var(--hl-line); border-radius: var(--hl-radius); }
 
 /* ---------- 15 · Phone ---------- */
@@ -479,6 +527,7 @@ html.layout-mobile body:has(.itemDetailPage:not(.hide)) .backgroundContainer { b
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .itemDetailPage .itemBackdrop, .backdropContainer { animation: none !important; }
+  :active { scale: none !important; }
 }
 /* ---------- 17 · Less see-through for people who ask for it ---------- */
 @media (prefers-reduced-transparency: reduce) { :root { --hl-blur: none; --hl-glass: var(--hl-glass-solid); } }

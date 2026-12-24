@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0 · 2026-12-24
+- Video player without boxes: the controls lie on a small dark fade from edge to edge, with the time line below the buttons
+- Play in the player is only its icon, in the theme's colours, and the playhead is a small piece of the line
+- Buttons get a little smaller when you click them and spring back. The border no longer shows on a click, only when you use the keyboard
+- Pop-up menus have even spacing on all sides, and the row you point at stays inside the menu
+- Icon buttons use nearly square shapes on every page, no circles. That includes Play in the music bar and the small buttons and counter of the slideshow
+- Subtitles step up while the player controls show
+- Chapter marks and the preview on the time line fit the theme
+
 ## 1.0.0 · 2026-12-24
 First release, for Jellyfin 12 with the Modern layout.
 
