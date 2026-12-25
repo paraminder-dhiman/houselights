@@ -27,8 +27,8 @@ The films in these pictures are invented. The pictures come from a mockup that u
 Both ways use the same two lines. Leave the second one out if you don't use the slideshow plugin described below.
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.1.1/houselights.css");
-@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.1.1/houselights-media-bar.css");
+@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.2.0/houselights.css");
+@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.2.0/houselights-media-bar.css");
 ```
 
 The lines have to stay at the very top of the box, above any other CSS.
@@ -88,6 +88,14 @@ Put your own values below the import lines. The first block in `houselights.css`
 :root { --hl-tile: none; }
 ```
 
+**Episodes in a row**
+
+A season shows its episodes as thumbnails: four in a row on a computer, one on a phone. This number is the least width of one episode, so a bigger one gives fewer and larger pictures:
+
+```css
+:root { --hl-episode: clamp(17rem, 30vw, 60rem); }   /* three in a row */
+```
+
 **Subtitles and the player controls**
 
 While the controls show, subtitles step up so nothing covers them. In Chrome, Brave and other browsers that draw subtitles themselves, a theme can't see where you placed them, so they all move by the same small step. If you keep subtitles at the top of the picture there, turn that off:
@@ -100,7 +108,7 @@ ASS, PGS and VobSub subtitles keep their own place.
 
 ## Update
 
-Each version has its own number in the import lines. To move to a newer one, change `v1.1.1` in both lines. Nothing changes by itself.
+Each version has its own number in the import lines. To move to a newer one, change `v1.2.0` in both lines. Nothing changes by itself.
 
 ## Remove it
 

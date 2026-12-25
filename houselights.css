@@ -1,4 +1,4 @@
-/* Houselights 1.1.1 · a theme for Jellyfin
+/* Houselights 1.2.0 · a theme for Jellyfin
    github.com/paraminder-dhiman/houselights · MIT licence, the font inside has its own (OFL)
    For Jellyfin 12, Modern layout, desktop and phone. TV is not covered.
    Selectors were checked against jellyfin-web 12.4. Names that start with Mui are MUI's own standard class names.
@@ -48,6 +48,7 @@
   --hl-tint: color-mix(in srgb, var(--hl-accent) 15%, transparent);   /* behind the tab you are on */
   --hl-lift: 0 1px 2px rgb(6 10 14 / .85), 0 1px 6px rgb(6 10 14 / .5);  /* the one shadow for everything that lies on a poster */
   --hl-tile: 0 0 0 1px rgb(255 255 255 / .12), 0 5px 13px rgb(6 10 14 / .75);   /* a thin light edge and one soft shadow, so tiles lie on top of the page. Set it to none to turn it off */
+  --hl-episode: clamp(17rem, 21vw, 42rem);   /* the least width of one episode on a season page: four in a row on a computer, one on a phone. A bigger number gives fewer and larger pictures */
   --hl-osd: 6.6rem;            /* how high the player's controls reach */
   --hl-sub-lift: 3.25rem;      /* how far the browser's own subtitles step up while the controls show. Set it to 0rem if you keep subtitles at the top */
   --hl-side: calc(var(--hl-gap) + 1.25rem);               /* where text starts at the left edge, on every page */
@@ -229,7 +230,7 @@ a[data-role="button"], .raised, .fab { background: var(--hl-fill); color: var(--
 :is(.emby-button, .paper-icon-button-light, .MuiButtonBase-root, .textActionButton):focus-visible:not(:hover),
 .emby-input:focus-visible, .emby-select-withcolor:focus-visible { outline: 2px solid var(--hl-ring, var(--hl-accent)) !important; outline-offset: 2px; }
 /* on tiles and in the player it also waits until the mouse has been still for a few seconds */
-.layout-desktop body:not(.mouseIdle) :is(.cardOverlayContainer, .videoOsdBottom) { --hl-ring: transparent; }
+.layout-desktop body:not(.mouseIdle) :is(.cardOverlayContainer, .videoOsdBottom, .listItemImage) { --hl-ring: transparent; }
 
 /* ---------- 7 · Fields ---------- */
 .emby-input, .emby-textarea, .emby-select-withcolor { background: var(--hl-well); color: var(--hl-ink); border: 1px solid var(--hl-line-2); border-radius: var(--hl-radius-s); }
@@ -433,6 +434,43 @@ html.layout-mobile body:has(.itemDetailPage:not(.hide)) .backgroundContainer { b
 .layout-mobile .itemDetailPage .mainDetailButtons { gap: .4rem .25rem; }
 .layout-mobile .itemDetailPage .detailButton.btnPlay { min-width: 8rem; margin-right: .3rem; padding: 0 1.4rem 0 1.1rem !important; }
 
+/* the episodes of a season: thumbnails side by side instead of long rows. Only this list has the wrapper and the type together, so tracks, playlists and the queue stay lists. No blur here */
+#listChildrenCollapsible .itemsContainer:has(> .listItem-withContentWrapper[data-type="Episode"]) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--hl-episode)), 1fr)); gap: .7rem .3rem; margin: 0 -.55rem; padding: 0; }
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] { align-items: stretch; min-width: 0; box-sizing: border-box; padding: .55rem; overflow: visible; border: 0; border-radius: var(--hl-radius); background: none; }
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] > .listItem-content { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .5rem; align-items: start; }
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] .listItemImage { grid-column: 1 / -1; box-sizing: border-box; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0 !important; overflow: hidden; border-radius: var(--hl-radius-s); background-color: var(--hl-surface); box-shadow: var(--hl-tile); }
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] .listItemIndicators { font-size: inherit !important; }  /* Jellyfin shrinks the tick on small screens, where the picture is now at its largest */
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] .listItemBody { display: block; min-width: 0; padding: .7rem .15rem .2rem; }
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] .listItemBodyText { padding: 0; line-height: 1.35; }
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] .listItemBodyText:first-child { font-size: 1.06rem; font-weight: var(--hl-weight-3); overflow-wrap: anywhere; }
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] .listItemMediaInfo { display: flex; flex-wrap: wrap; margin: .2rem 0 0; font-size: calc(1em * var(--hl-credits-size)); }
+/* the story: four lines at most, so one long text doesn't stretch the whole row. The info button opens the rest */
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] :is(.listItem-overview, .listItem-bottomoverview) { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; margin: .45rem 0 0; font-size: .95em; line-height: 1.45; }
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] .listItem-bottomoverview { margin: .1rem .15rem .2rem; }
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] :is(.listItem-overview, .listItem-bottomoverview) p { margin: 0; }
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] .listViewUserDataButtons { display: flex; flex-direction: column; align-items: center; margin: 0; padding-top: .45rem; }
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] .listItemButton { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 2.1rem; height: 2.1rem; margin: 0; padding: 0; }
+#listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] .listItemButton > .material-icons { font-size: 1.4rem; }
+.layout-mobile #listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] .listItemButton { width: 2.7rem; height: 2.7rem; }
+@media (max-width: 50em) { .layout-mobile #listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"] .listViewUserDataButtons { flex-direction: row; } }  /* a phone has two buttons here and shows the story below */
+/* Play on an episode: the same button as on every tile, always in view. The progress line keeps the lowest line to itself */
+.listItemImage > .listItemImageButton { position: absolute; bottom: .8rem; left: .75rem; display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: 2.45rem; height: 2.45rem; margin: 0; padding: 0; background: var(--hl-accent); color: var(--hl-on-accent); border-radius: calc(2.45rem * .24); box-shadow: var(--hl-lift); }
+.listItemImage:has(> .itemProgressBar) > .listItemImageButton { bottom: 1.75rem; }
+.listItemImage > .listItemImageButton:is(:hover, :focus-visible):not(:disabled) { background: color-mix(in srgb, var(--hl-accent) 78%, white); color: var(--hl-on-accent); transform: none; }
+.listItemImageButton > .listItemImageButton-icon { flex: none; width: calc(2.45rem * .64); height: calc(2.45rem * .64); padding: 0; border-radius: 0; background: currentColor; -webkit-mask: var(--hl-i-play) center / 100% 100% no-repeat; mask: var(--hl-i-play) center / 100% 100% no-repeat; }
+.listItemImageButton > .listItemImageButton-icon::before { content: none; }
+.listItemImage > .listItemProgressBar { position: absolute; left: .75rem; right: .75rem; bottom: .7rem; }
+/* pointing at an episode does what pointing at a tile does: the edge in your colour and one shine */
+@media (hover: hover) {
+  #listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"]:hover { background: var(--hl-fill); }
+  #listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"]:hover .listItemImage { outline: 2px solid var(--hl-accent); outline-offset: -2px; }
+  #listChildrenCollapsible .listItem-withContentWrapper[data-type="Episode"]:hover .listItemImage::after {
+    content: ""; position: absolute; top: -10%; left: 0; width: 55%; height: 120%; pointer-events: none;
+    background: linear-gradient(90deg, rgb(255 255 255 / 0), rgb(255 255 255 / .1) 30%, rgb(255 255 255 / .5) 50%, rgb(255 255 255 / .1) 70%, rgb(255 255 255 / 0));
+    transform: translateX(-130%) skewX(-18deg); animation: hl-shine .75s cubic-bezier(.3, .1, .3, 1) both;
+  }
+}
+
 /* ---------- 10 · Library ---------- */
 .libraryPage > .itemsContainer.vertical-wrap { padding: .9rem 1rem 0 !important; }
 .libraryPage > .itemsContainer.padded-right-withalphapicker { margin-right: calc(var(--hl-gap) * 2 + 2.6rem); }
@@ -518,6 +556,10 @@ body:has(.videoOsdBottom-maincontrols:not(.videoOsdBottom-hidden, .hide)) .video
 body:has(.videoOsdBottom-maincontrols:not(.videoOsdBottom-hidden, .hide)) .htmlvideoplayer::-webkit-media-text-track-container { transform: translateY(calc(-1 * var(--hl-sub-lift))); }
 
 .upNextContainer { background: rgb(28 40 49 / .86); border: 1px solid var(--hl-line); border-radius: var(--hl-radius); }
+.upNextDialog-button { border-radius: var(--hl-radius-s); }  /* Start now and Hide */
+/* Skip intro, Skip outro, Skip recap, Skip preview and Skip commercial are one and the same button. Its colour is the one of the box above, so it stays readable on any picture */
+.skip-button { --hl-press: .95; padding: .75em 1.1em; gap: .3em; border-radius: var(--hl-radius-s); background: rgb(28 40 49 / .86); color: var(--hl-ink); box-shadow: inset 0 0 0 1px var(--hl-line-2); }
+.skip-button:hover { background: rgb(58 74 86 / .92); }
 
 /* ---------- 15 · Phone ---------- */
 .layout-mobile { --hl-gap: 9px; --hl-radius: 16px; }

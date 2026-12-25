@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0 · 2026-12-25
+- The episodes of a season are thumbnails side by side instead of long rows: picture on top, title, facts and story below, buttons at the side. Four in a row on a computer, one on a phone
+- Play on an episode is the same lilac button as on every tile, bottom left and always in view
+- Pointing at an episode gives it the same edge and shine as a tile
+- Skip Intro, Skip Outro and the other skip buttons, and Start Now and Hide in the next episode box, are rounded squares
+
 ## 1.1.1 · 2026-12-24
 - The slideshow's arrows work again: the counter box lay over them and took every click
 - Phones get the same counter box as computers, with arrows big enough to tap, in the free space below the buttons
