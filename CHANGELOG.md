@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.2.1 · 2026-12-29
+- Pointing at a tile no longer shows small glitter dots. The thin edge and the one soft shine stay
+
 ## 1.2.0 · 2026-12-25
 - The episodes of a season are thumbnails side by side instead of long rows: picture on top, title, facts and story below, buttons at the side. Four in a row on a computer, one on a phone
 - Play on an episode is the same lilac button as on every tile, bottom left and always in view
