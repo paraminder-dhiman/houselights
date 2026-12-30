@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.3.0 · 2026-12-30
+- Press Play and the lights go down: the page sinks into black, then the film comes up. Before, the player jumped up from a small box
+- Libraries have no box around the posters any more, and neither has the strip of letters beside them. They lie straight on the page, as on home
+- The music bar is docked to the foot of the window, edge to edge, like the bar at the top
+- Long titles take a second line instead of being cut
+- A film without a picture gets a plain tile in the theme's colours instead of a bright blue one
+- The loading ring is smaller and in the accent colour
+- One set of timings for the whole theme. Menus and dialogs open softly from almost full size instead of half, pages fade in, and buttons no longer bounce
+- Phones: buttons on the film page and in the player and the music bar are bigger, text fields should no longer make an iPhone zoom in, and a button keeps no colour after you tap it
+- If your system asks for less motion, fades stay soft and nothing travels or grows
+
 ## 1.2.1 · 2026-12-29
 - Pointing at a tile no longer shows small glitter dots. The thin edge and the one soft shine stay
 

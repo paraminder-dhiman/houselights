@@ -1,4 +1,4 @@
-/* Houselights 1.2.1 · a theme for Jellyfin
+/* Houselights 1.3.0 · a theme for Jellyfin
    github.com/paraminder-dhiman/houselights · MIT licence, the font inside has its own (OFL)
    For Jellyfin 12, Modern layout, desktop and phone. TV is not covered.
    Selectors were checked against jellyfin-web 12.4. Names that start with Mui are MUI's own standard class names.
@@ -59,6 +59,15 @@
   --hl-i-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='5.4' r='2.1'/%3E%3Ccircle cx='12' cy='12' r='2.1'/%3E%3Ccircle cx='12' cy='18.6' r='2.1'/%3E%3C/svg%3E");
   --hl-i-prev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M14.6 6.4L9 12l5.6 5.6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --hl-i-next: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9.4 6.4L15 12l-5.6 5.6' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  /* one set of timings. Every movement in the theme reads these */
+  --hl-ease: cubic-bezier(.2, .8, .2, 1);            /* arriving: quick start, soft landing */
+  --hl-ease-panel: cubic-bezier(.32, .72, 0, 1);     /* dialogs */
+  --hl-ease-lights: cubic-bezier(.45, .05, .35, 1);  /* the lights going down */
+  --hl-t-press: 100ms;  --hl-t-back: 180ms;          /* a button down, and back up */
+  --hl-t-hover: 150ms;
+  --hl-t-menu: 180ms;   --hl-t-menu-out: 120ms;      /* leaving is always faster than arriving */
+  --hl-t-panel: 300ms;  --hl-t-panel-out: 200ms;
+  --hl-t-down: 650ms;                                /* when you press Play */
   /* soft light behind everything, so the glass has something to show */
   --hl-glow: radial-gradient(62% 74% at 92% 4%, rgb(118 98 176 / .5), rgb(118 98 176 / 0) 72%),
             radial-gradient(58% 80% at 2% 42%, rgb(58 134 166 / .46), rgb(58 134 166 / 0) 72%),
@@ -108,6 +117,10 @@ h1, h2, h3, .sectionTitle, .MuiTypography-h2 { font-weight: var(--hl-weight-3); 
 .backgroundContainer { background-image: var(--hl-glow); background-size: 100% 100%; }
 .backgroundContainer.withBackdrop { opacity: .82; }  /* Settings > Display > Backdrops puts a film picture behind this layer */
 body:has(#loginPage:not(.hide)) .backgroundContainer.withBackdrop { opacity: .3; }
+.backdropImageFadeIn { animation-duration: var(--hl-t-down); animation-timing-function: var(--hl-ease-lights); }   /* the picture behind it used to start late and end hard */
+/* a new page: a short fade in place of a hard cut. Film and login page fade their parts instead, because a fading page would switch off the glass inside it */
+.mainAnimatedPage:not(.itemDetailPage, #loginPage, #videoOsdPage), .itemDetailPage :is(.detailRibbon, .detailPageSecondaryContainer), .itemDetailPage > .detailLogo { animation: hl-fade var(--hl-t-menu) var(--hl-ease) backwards; }
+@keyframes hl-fade { from { opacity: 0; } }
 
 /* ---------- 4 · Real glass: the few single panels ---------- */
 .MuiAppBar-root.MuiAppBar-positionFixed, .MuiMenu-paper, .MuiPopover-paper, .MuiDrawer-paper, .MuiDialog-paper, .actionSheet, .formDialog, .toast,
@@ -129,6 +142,17 @@ body:has(#loginPage:not(.hide)) .backgroundContainer.withBackdrop { opacity: .3;
 [dir] .actionSheetItemAsideText { margin-inline-end: .65em; }
 .MuiMenuItem-root:hover, .MuiListItemButton-root:hover { background-color: var(--hl-fill); }
 .MuiMenuItem-root.Mui-selected, .MuiMenuItem-root.Mui-selected:hover, .MuiListItemButton-root.Mui-selected { color: var(--hl-ink); background-color: var(--hl-fill-2); }
+
+/* menus and dialogs: Jellyfin lets them jump up from half their size. The same names, so these replace them */
+@keyframes scaleup { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
+@keyframes scaledown { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(.98); } }
+.dialog { animation-duration: var(--hl-t-menu) !important; animation-timing-function: var(--hl-ease) !important; }
+.dialog.formDialog { animation-duration: var(--hl-t-panel) !important; animation-timing-function: var(--hl-ease-panel) !important; }
+.dialog[style*="scaledown"] { animation-duration: var(--hl-t-menu-out) !important; }
+.dialog.formDialog[style*="scaledown"] { animation-duration: var(--hl-t-panel-out) !important; }
+/* the menus of the top bar are built with MUI, which writes its start size on the element itself */
+.MuiMenu-paper, .MuiPopover-paper { transition: opacity var(--hl-t-menu) var(--hl-ease), transform var(--hl-t-menu) var(--hl-ease) !important; }
+.MuiMenu-paper[style*="scale(0.75"], .MuiPopover-paper[style*="scale(0.75"] { transform: scale(.96) !important; transition-duration: var(--hl-t-menu-out) !important; }
 
 /* ---------- 4b · Top bar: docked, edge to edge ---------- */
 .MuiAppBar-root {
@@ -171,10 +195,10 @@ body:has(#loginPage:not(.hide)) .backgroundContainer.withBackdrop { opacity: .3;
 
 .page:not(#itemDetailPage, #videoOsdPage, #loginPage) { padding-top: var(--hl-gap) !important; }
 
-/* ---------- 5 · Rows. Home: no boxes, tiles straight on the page. Film page, search, library and lists: glass look without blur ---------- */
+/* ---------- 5 · Rows. Home and libraries: no boxes, tiles straight on the page. Film page, search and lists: glass look without blur ---------- */
 .detailPageSecondaryContainer .verticalSection:has(> .sectionTitleContainer, > .sectionTitle),
 .searchResults .verticalSection:has(> .sectionTitleContainer, > .sectionTitle),
-.libraryPage > .itemsContainer.vertical-wrap, .paperList, .visualCardBox {
+.paperList, .visualCardBox {
   background: var(--hl-pane); border: 1px solid var(--hl-line); border-radius: var(--hl-radius);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / .07); margin: 0 var(--hl-gap) var(--hl-gap); overflow: hidden;
 }
@@ -209,9 +233,9 @@ body:has(#loginPage:not(.hide)) .backgroundContainer.withBackdrop { opacity: .3;
 /* ---------- 6 · Buttons: pills, and one main button ---------- */
 .emby-button, .MuiButton-root, .MuiToggleButton-root { border-radius: 999px; font-weight: var(--hl-weight-2); }
 .paper-icon-button-light, .MuiIconButton-root:not(:has(.MuiAvatar-root)) { border-radius: var(--hl-radius-xs); }  /* icon buttons: a nearly square shape, on every page */
-/* a click: the button gets a little smaller and springs back. Only its size moves, and only while you press */
-.emby-button, .paper-icon-button-light, .MuiButton-root, .MuiToggleButton-root, .MuiIconButton-root, .MuiMenuItem-root, .MuiListItemButton-root { transition: background-color .12s linear, color .12s linear, opacity .12s linear, scale .3s cubic-bezier(.3, 1.5, .5, 1); }
-:is(.emby-button, .paper-icon-button-light, .MuiButton-root, .MuiToggleButton-root, .MuiIconButton-root, .MuiMenuItem-root, .MuiListItemButton-root):active:not(:disabled) { scale: var(--hl-press, .9); overflow: visible; transition-duration: .08s; transition-timing-function: ease-out; }
+/* a click: the button gets a little smaller fast and comes back softly. Only its size moves, and it turns round if you press again halfway */
+.emby-button, .paper-icon-button-light, .MuiButton-root, .MuiToggleButton-root, .MuiIconButton-root, .MuiMenuItem-root, .MuiListItemButton-root { transition: background-color var(--hl-t-hover) ease, color var(--hl-t-hover) ease, opacity var(--hl-t-hover) ease, scale var(--hl-t-back) var(--hl-ease); }
+:is(.emby-button, .paper-icon-button-light, .MuiButton-root, .MuiToggleButton-root, .MuiIconButton-root, .MuiMenuItem-root, .MuiListItemButton-root):active:not(:disabled) { scale: var(--hl-press, .9); overflow: visible; transition-duration: var(--hl-t-press); transition-timing-function: var(--hl-ease); }
 :is(.emby-button, .paper-icon-button-light, .MuiButton-root, .MuiToggleButton-root, .MuiIconButton-root, .MuiMenuItem-root, .MuiListItemButton-root):active:not(:disabled)::before { content: ""; position: absolute; inset: -10px; }  /* a click near the edge still counts while the button is smaller */
 .raised, .MuiButton-root, .btnPlay { --hl-press: .95; }
 .actionSheetMenuItem, .MuiMenuItem-root, .MuiListItemButton-root, .listItem, .emby-button.block, #myPreferencesMenuPage a.emby-button { --hl-press: .98; }
@@ -251,14 +275,27 @@ a[data-role="button"], .raised, .fab { background: var(--hl-fill); color: var(--
 .card:not(.show-animation) { contain: layout style; }  /* Jellyfin also cuts everything off at the tile's own box, and with it the left side of the shadow */
 .cardContent-shadow, .itemDetailImage { box-shadow: none; }
 .cardText-first { padding-top: .6em; font-weight: var(--hl-weight-2); }
+/* a long title takes a second line instead of being cut */
+.cardBox .cardText-first { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; line-height: 1.28; text-wrap: pretty; overflow-wrap: anywhere; }
+.cardBox .cardText-first .textActionButton { white-space: normal; overflow: visible; }
 .cardText-secondary { font-size: calc(.95em * var(--hl-credits-size)); color: var(--hl-ink-2); }
 .cardTextCentered, .cardTextCentered > .textActionButton { text-align: start !important; }  /* every caption starts at the same edge, on every page */
+/* no picture yet: a plain tile in the theme's own colours instead of Jellyfin's five blues */
+.defaultCardBackground.defaultCardBackground { background: linear-gradient(to bottom, rgb(255 255 255 / .07), rgb(255 255 255 / 0) 60%), var(--hl-surface); }
+.cardImageContainer > .cardImageIcon { font-size: 2.6rem; color: var(--hl-ink-2); opacity: .7; }
+.cardImageContainer > .cardDefaultText { padding: .4em .7em; text-align: center; font-size: 1.25rem; font-weight: var(--hl-weight-3); line-height: 1.2; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; overflow-wrap: break-word; hyphens: auto; }
+.layout-mobile .cardImageContainer > .cardDefaultText { font-size: .95rem; }
+.cardPadder .cardImageIcon { font-size: 2.6rem; color: rgb(255 255 255 / .1); }   /* the sign that shows while a picture is still on its way */
 
 /* pointing at a card: the picture stays bright, gets a thin edge in your colour, and one soft shine crosses it */
 /* the soft shade for the icons lies under the progress line, so the line keeps its full colour */
 .card-hoverable:hover .cardImageContainer::after, .card-hoverable:has(:focus-visible) .cardImageContainer::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgb(14 24 31 / .74), rgb(14 24 31 / 0) 48%); }
 .card-hoverable .cardOverlayContainer .cardImageContainer.cardImageContainer::after { content: none; }  /* library pages have a second, empty layer with the same name */
-.cardOverlayContainer { container-type: inline-size; background: none; box-shadow: inset 0 0 0 2px var(--hl-accent); transition: opacity .12s linear; }
+.cardOverlayContainer { container-type: inline-size; background: none; box-shadow: inset 0 0 0 2px var(--hl-accent); transition: opacity var(--hl-t-menu-out) ease; }
+/* the edge and the icons come up together, Play and the icons rise the last few pixels into place */
+.card-hoverable:hover .cardOverlayContainer { transition-duration: var(--hl-t-hover); }
+.cardOverlayContainer > * { translate: 0 5px; transition: translate var(--hl-t-menu) var(--hl-ease), scale var(--hl-t-back) var(--hl-ease), background-color var(--hl-t-hover) ease; }
+.card-hoverable:is(:hover, :focus-within) .cardOverlayContainer > * { translate: 0; }
 .card-hoverable:hover .cardScalable, .card-hoverable:has(:focus-visible) .cardScalable { overflow: hidden; }
 .card-hoverable:hover .cardScalable::after, .card-hoverable:has(:focus-visible) .cardScalable::after {
   content: ""; position: absolute; z-index: 1; top: -10%; left: 0; width: 55%; height: 120%; pointer-events: none;
@@ -464,9 +501,10 @@ html.layout-mobile body:has(.itemDetailPage:not(.hide)) .backgroundContainer { b
 }
 
 /* ---------- 10 · Library ---------- */
-.libraryPage > .itemsContainer.vertical-wrap { padding: .9rem 1rem 0 !important; }
-.libraryPage > .itemsContainer.padded-right-withalphapicker { margin-right: calc(var(--hl-gap) * 2 + 2.6rem); }
-.alphaPicker-fixed { right: var(--hl-gap) !important; width: 2.6rem; justify-content: center; background: var(--hl-pane); border: 1px solid var(--hl-line); border-radius: 999px; padding: .7rem 0; box-sizing: border-box; }
+/* no box: the posters lie straight on the page, in line with the title above them */
+.libraryPage > .itemsContainer.vertical-wrap { margin: 0; padding: .4rem calc(var(--hl-side) - 1.2em) 0 var(--hl-side) !important; }
+.libraryPage > .itemsContainer.padded-right-withalphapicker { margin-right: calc(var(--hl-gap) + 2.6rem); }
+.alphaPicker-fixed { right: var(--hl-gap) !important; width: 2.6rem; justify-content: center; background: none; border: 0; padding: .7rem 0; box-sizing: border-box; }
 .alphaPickerButton { font-family: var(--hl-credits); }
 .alphaPickerButton-selected { color: var(--hl-on-accent); background: var(--hl-accent); }
 
@@ -484,6 +522,10 @@ html.layout-mobile body:has(.itemDetailPage:not(.hide)) .backgroundContainer { b
 .mdl-slider::-moz-range-thumb { background: #fff; box-shadow: 0 2px 8px rgb(8 14 20 / .5); }
 .sliderBubble { background: var(--hl-glass-solid); border: 1px solid var(--hl-line); border-radius: var(--hl-radius-s); overflow: hidden; }  /* it can hold a small picture of the film */
 
+/* ---------- 12b · The waiting sign: Jellyfin's own ring, smaller and in the accent colour ---------- */
+.mdl-spinner .mdl-spinner__layer { border-color: var(--hl-accent); }
+.docspinner.mdlSpinnerActive { width: 3.2rem; height: 3.2rem; margin: -1.6rem 0 0 -1.6rem; }
+
 /* ---------- Lists, search and settings ---------- */
 .paperList { margin-inline: 0; }
 .searchFields { margin-bottom: 1.2rem; }
@@ -497,13 +539,15 @@ html.layout-mobile body:has(.itemDetailPage:not(.hide)) .backgroundContainer { b
 #displayPreferencesPage form > .MuiStack-root > .MuiStack-root { padding: 1.4rem; }
 #displayPreferencesPage textarea[name="customCss"] { max-height: 14rem; overflow: auto !important; }  /* a long theme would push Save far down */
 
-/* ---------- 13 · Music bar at the bottom of the page ---------- */
-.appfooter { background: none; pointer-events: none; }
-.nowPlayingBar { margin: 0 var(--hl-gap) var(--hl-gap); pointer-events: auto; }
-.nowPlayingBar-hidden { transform: translate3d(0, calc(100% + var(--hl-gap) * 2), 0); }
+/* ---------- 13 · Music bar: docked to the foot of the window, edge to edge, like the bar at the top ---------- */
+.appfooter { background: none; padding-bottom: 0; pointer-events: none; }
+.nowPlayingBar { margin: 0; padding-bottom: env(safe-area-inset-bottom); border-width: 1px 0 0; border-radius: 0; box-shadow: 0 -8px 28px rgb(8 14 20 / .26); pointer-events: auto; }   /* on phones the glass runs down to the very edge */
+.nowPlayingBar-hidden { transform: translate3d(0, calc(100% + 36px), 0); }   /* its shadow leaves with it */
 .nowPlayingBarTop { height: 4.6em; }
-.nowPlayingBarPositionContainer { left: var(--hl-radius); right: var(--hl-radius); }
-.nowPlayingBar .nowPlayingImage { height: 3.3em; width: 3.3em; margin-inline-start: .7em; background-size: cover; border-radius: var(--hl-radius-s); }
+.nowPlayingBarPositionContainer { left: 0; right: 0; }
+.nowPlayingBarPositionContainer .mdl-slider-background-flex-container { padding: 0; }
+.nowPlayingBar .nowPlayingImage { height: 3.3em; width: 3.3em; margin-inline-start: var(--hl-side); background-size: cover; border-radius: var(--hl-radius-s); }
+[dir] .nowPlayingBarRight { margin-inline-end: calc(var(--hl-side) - .7rem); }
 .nowPlayingBarText { font-size: 1em; font-weight: var(--hl-weight-2); }
 .nowPlayingBarSecondaryText { font-size: calc(1em * var(--hl-credits-size)); font-weight: var(--hl-weight); color: var(--hl-ink-2); }
 .nowPlayingBar .mediaButton { color: var(--hl-ink); }
@@ -512,6 +556,10 @@ html.layout-mobile body:has(.itemDetailPage:not(.hide)) .backgroundContainer { b
 .buttonActive { color: var(--hl-accent) !important; }
 
 /* ---------- 14 · Video player: no boxes, the controls lie on a small dark fade. No blur, because the video moves behind it on every frame ---------- */
+/* press Play and the lights go down: the page sinks into black, then the film comes up. Jellyfin grows its player from a small box in the middle instead, and starts loading the film when that first movement ends.
+   So there are two: a short one that ends when Jellyfin's would, which keeps the start as fast as before, and the slow one that you see */
+.videoPlayerContainer { animation: hl-fade 240ms linear, hl-fade var(--hl-t-down) var(--hl-ease-lights) backwards !important; }
+.videoPlayerContainer > .htmlvideoplayer { animation: hl-fade var(--hl-t-down) 240ms var(--hl-ease-lights) backwards; }
 .osdHeader.skinHeader-withBackground { height: auto; padding: .35rem 0 3.2rem; pointer-events: none !important; background: linear-gradient(rgb(0 0 0 / .7), rgb(0 0 0 / .36) 48%, rgb(0 0 0 / 0)); }
 .osdHeader .videoOsd-appBar { padding-inline: .7rem; pointer-events: auto; }
 .videoOsdBottom { padding: 4.5rem env(safe-area-inset-right) max(.8rem, env(safe-area-inset-bottom)) env(safe-area-inset-left); color: var(--hl-ink); background: linear-gradient(to top, rgb(0 0 0 / .8), rgb(0 0 0 / .5) 46%, rgb(0 0 0 / 0)); }
@@ -556,12 +604,35 @@ body:has(.videoOsdBottom-maincontrols:not(.videoOsdBottom-hidden, .hide)) .htmlv
 /* ---------- 15 · Phone ---------- */
 .layout-mobile { --hl-gap: 9px; --hl-radius: 16px; }
 .layout-mobile .padded-left .sectionTitle { font-size: 1.2rem; }
+/* everything you tap is at least 44 px */
+.layout-mobile :is(.itemDetailPage .detailButton:not(.btnPlay), .videoOsdBottom .paper-icon-button-light, .nowPlayingBar .mediaButton, .listItemButton) { min-width: 44px; min-height: 44px; }
+.layout-mobile .itemDetailPage .detailButton.btnPlay, .layout-mobile :is(.actionSheetMenuItem, .MuiMenuItem-root, .MuiListItemButton-root) { min-height: 44px; }
+/* and the wider rows still fit one line */
+.layout-mobile .itemDetailPage .mainDetailButtons { gap: .4rem .1rem; }
+.layout-mobile .itemDetailPage .detailButton.btnPlay { min-width: 7rem; }
+.layout-mobile .osdControls > .buttons { margin-inline: -.9rem; }
+.layout-mobile .videoOsdBottom .btnPause { margin-inline: 0; }
+@media (max-width: 385px) { .layout-mobile .videoOsdBottom.videoOsdBottom .buttons .paper-icon-button-light { width: 40px; min-width: 40px; } }   /* eight in a row on a narrow phone */
+/* a field with letters under 16 px makes an iPhone zoom in when you tap it */
+.layout-mobile :is(.emby-input, .emby-textarea, .emby-select, .MuiInputBase-input) { font-size: max(16px, 1em); }
+/* no waiting for a double tap, no grey flash where the button already shrinks, and a menu's scroll never moves the page behind it */
+.layout-mobile :is(.emby-button, .paper-icon-button-light, .MuiButtonBase-root) { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.actionSheetScroller, .MuiMenu-paper, .MuiDrawer-paper { overscroll-behavior: contain; }
+/* a finger leaves no colour behind on the button it just touched */
+@media (hover: none) {
+  .raised:hover:not(.button-submit, .button-delete) { background: var(--hl-fill); }
+  .paper-icon-button-light:hover:not(:disabled, .playPauseButton, .cardOverlayButton, .listItemImageButton, .alphaPickerButton-selected), .MuiButton-text:not(.MuiButton-colorPrimary):hover, .MuiIconButton-root:hover, .MuiMenuItem-root:hover, .MuiListItemButton-root:not(.Mui-selected):hover, .itemDetailPage .detailButton:not(.btnPlay):hover { background-color: transparent; }
+}
 
-/* ---------- 16 · Less motion for people who ask for it ---------- */
+/* ---------- 16 · Less motion for people who ask for it: things still fade softly, nothing travels, grows or shines ---------- */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-  .itemDetailPage .itemBackdrop, .backdropContainer { animation: none !important; }
+  *, *::before, *::after { transition-property: opacity, background-color, color !important; scroll-behavior: auto !important; }
   :active { scale: none !important; }
+  .cardOverlayContainer > * { translate: 0 !important; }
+  .cardScalable::after, .listItemImage::after { display: none !important; }
+  .itemDetailPage .itemBackdrop, .backdropContainer { animation: none !important; }
+  @keyframes scaleup { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes scaledown { from { opacity: 1; } to { opacity: 0; } }
 }
 /* ---------- 17 · Less see-through for people who ask for it ---------- */
 @media (prefers-reduced-transparency: reduce) { :root { --hl-blur: none; --hl-glass: var(--hl-glass-solid); } }

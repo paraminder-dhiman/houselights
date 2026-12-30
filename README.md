@@ -27,8 +27,8 @@ The films in these pictures are invented. The pictures come from a mockup that u
 Both ways use the same two lines. Leave the second one out if you don't use the slideshow plugin described below.
 
 ```css
-@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.2.1/houselights.css");
-@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.2.1/houselights-media-bar.css");
+@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.3.0/houselights.css");
+@import url("https://cdn.jsdelivr.net/gh/paraminder-dhiman/houselights@v1.3.0/houselights-media-bar.css");
 ```
 
 The lines have to stay at the very top of the box, above any other CSS.
@@ -106,9 +106,17 @@ While the controls show, subtitles step up so nothing covers them. In Chrome, Br
 
 ASS, PGS and VobSub subtitles keep their own place.
 
+**Slower or faster movement**
+
+Every movement reads its time from the first block. This makes the lights go down more slowly when you press Play:
+
+```css
+:root { --hl-t-down: 1000ms; }
+```
+
 ## Update
 
-Each version has its own number in the import lines. To move to a newer one, change `v1.2.1` in both lines. Nothing changes by itself.
+Each version has its own number in the import lines. To move to a newer one, change `v1.3.0` in both lines. Nothing changes by itself.
 
 ## Remove it
 
